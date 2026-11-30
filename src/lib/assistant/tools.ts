@@ -439,7 +439,7 @@ async function nextEmployeeCode(db: SupabaseClient): Promise<string> {
 
 TOOLS.push({
   name: 'propose_add_employee',
-  description: 'PROPOSE adding a new employee. This does NOT save anything: it validates the details, checks for duplicates, suggests an Employee ID if none is given, and shows the Superadmin a confirmation card where they set the password and click Confirm. Ask for the email if you do not have it. Never ask for a password.',
+  description: 'PROPOSE adding a new employee. This does NOT save anything: it validates the details, checks for duplicates, suggests an Employee ID if none is given, and shows the Superadmin a confirmation card; on Confirm the employee is emailed an invite to set their own password. Ask for the email if you do not have it. Never ask for a password.',
   parameters: {
     type: 'object',
     properties: {
@@ -484,7 +484,7 @@ TOOLS.push({
     return {
       saved: false,
       proposal: { kind: 'add_employee', fields: f },
-      note: 'A confirmation card with these details is now shown to the Superadmin. Nothing is saved until they click Confirm. Tell them to review the card and set a password there.',
+      note: 'A confirmation card with these details is now shown to the Superadmin. Nothing is saved until they click Confirm. Tell them to review the card; the employee gets an invite email to set their own password.',
     };
   },
 });

@@ -26,10 +26,11 @@ export function ActionCard({ proposal }: { proposal: Proposal }) {
 function AddEmployeeCard({ proposal }: { proposal: Proposal }) {
   const [f, setF] = useState<Record<string, string>>(Object.fromEntries(Object.entries(proposal.fields).map(([k, v]) => [k, String(v ?? '')])));
   const [password, setPassword] = useState('');
+  const [login, setLogin] = useState<'invite' | 'password'>('invite');
   const [showPw, setShowPw] = useState(false);
   const [state, setState] = useState<'open' | 'done' | 'cancelled'>('open');
   const [error, setError] = useState('');
-  const [result, setResult] = useState<{ id: string; name: string; code: string; linked?: boolean } | null>(null);
+  const [result, setResult] = useState<{ id: string; name: string; code: string; linked?: boolean; invited?: boolean; inviteError?: string } | null>(null);
   const [pending, start] = useTransition();
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
 
@@ -42,6 +43,8 @@ function AddEmployeeCard({ proposal }: { proposal: Proposal }) {
         <span className="grid h-7 w-7 place-items-center rounded-full bg-emerald-500 text-white"><Check className="h-4 w-4" /></span>
         <span className="flex-1">
           <strong className="font-semibold">{result.name}</strong> ({result.code}) added{result.linked ? ' and linked to their existing login' : ''}.
+          {result.invited && ' Invite email sent.'}
+          {result.inviteError && <span className="block text-amber-800">Invite not sent: {result.inviteError} Use “Send invite” on their profile.</span>}
         </span>
         <Link href={`/employees/${result.id}`} className="font-medium text-emerald-800 underline">View profile</Link>
       </div>
@@ -52,11 +55,12 @@ function AddEmployeeCard({ proposal }: { proposal: Proposal }) {
     setError('');
     const fd = new FormData();
     for (const [k, v] of Object.entries(f)) fd.set(k, v);
-    fd.set('password', password);
+    fd.set('login', login);
+    if (login === 'password') fd.set('password', password);
     start(async () => {
       const r = await createEmployeeFromChat(fd);
       if (r.error || !r.id) { setError(r.error ?? 'Could not add the employee.'); return; }
-      setResult({ id: r.id, name: r.name ?? f.full_name, code: r.code ?? f.employee_code, linked: r.linked });
+      setResult({ id: r.id, name: r.name ?? f.full_name, code: r.code ?? f.employee_code, linked: r.linked, invited: r.invite?.sent, inviteError: r.invite && !r.invite.sent ? r.invite.error : undefined });
       setState('done');
     });
   }
@@ -87,16 +91,24 @@ function AddEmployeeCard({ proposal }: { proposal: Proposal }) {
           </select>
         </label>
         <div className="sm:col-span-2">
-          <label htmlFor="ai-pw" className="text-xs font-medium text-ink-600">Login password <span className="font-normal text-ink-400">(set here — never sent to the AI)</span></label>
-          <div className="mt-1 flex gap-2">
-            <input id="ai-pw" type={showPw ? 'text' : 'password'} autoComplete="new-password" minLength={10} maxLength={72} className="input h-9 flex-1 font-mono text-[13px]"
-              value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 10 characters" />
-            <button type="button" onClick={() => { setPassword(generatePassword()); setShowPw(true); }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-xs font-medium text-ink hover:bg-zinc-50">
-              <KeyRound className="h-3.5 w-3.5" /> Generate
-            </button>
+          <p className="text-xs font-medium text-ink-600">Sign-in</p>
+          <div className="mt-1 inline-flex rounded-lg bg-zinc-100 p-0.5 text-xs font-medium">
+            <button type="button" onClick={() => setLogin('invite')} className={`rounded-md px-3 py-1.5 ${login === 'invite' ? 'bg-white text-ink shadow-xs' : 'text-ink-500'}`}>Email an invite</button>
+            <button type="button" onClick={() => setLogin('password')} className={`rounded-md px-3 py-1.5 ${login === 'password' ? 'bg-white text-ink shadow-xs' : 'text-ink-500'}`}>Set a password</button>
           </div>
-          <p className="mt-1 text-2xs text-ink-500">Share it with the employee privately. Not needed if this email already has a login.</p>
+          {login === 'invite' ? (
+            <p className="mt-1.5 text-2xs text-ink-500">They get a “Set up my account” email and choose their own password.</p>
+          ) : (<>
+            <div className="mt-2 flex gap-2">
+              <input id="ai-pw" aria-label="Login password" type={showPw ? 'text' : 'password'} autoComplete="new-password" minLength={10} maxLength={72} className="input h-9 flex-1 font-mono text-[13px]"
+                value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 10 characters" />
+              <button type="button" onClick={() => { setPassword(generatePassword()); setShowPw(true); }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-xs font-medium text-ink hover:bg-zinc-50">
+                <KeyRound className="h-3.5 w-3.5" /> Generate
+              </button>
+            </div>
+            <p className="mt-1 text-2xs text-ink-500">Set here — never sent to the AI. Share it with the employee privately.</p>
+          </>)}
         </div>
       </div>
       {error && <p className="mx-4 mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{error}</p>}

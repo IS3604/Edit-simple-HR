@@ -6,7 +6,6 @@ import { decideRequest } from '../requests/actions';
 import { cancelRequest } from '../leave/actions';
 import { editGrant, grantSpecial, revokeGrant } from '../grants/actions';
 import { createEmployeeFromChat, saveAllocation, setEmployeeStatus, updateEmployee } from '../employees/actions';
-import { randomInt } from 'node:crypto';
 import { addHoliday, deleteHoliday } from '../holidays/actions';
 
 /**
@@ -56,16 +55,15 @@ export async function executeProposal(kind: string, fields: Record<string, unkno
       return { ok: failed.length === 0, message: `Allocation set for ${done} employee${done === 1 ? '' : 's'}${credited ? ` (${credited} credited for this month)` : ''}.${failed.length ? ` Failed: ${failed.join(' · ')}` : ''}` };
     }
     case 'add_employee': {
-      // Automatic run: generate a strong one-time password (shown once to the Superadmin, never to the AI).
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*';
-      const password = String(f.password ?? '') || Array.from({ length: 14 }, () => chars[randomInt(chars.length)]).join('');
-      put({ ...f, password });
+      // Automatic run: email an invite so they choose their own password (never seen by the AI).
+      put({ ...f, login: 'invite' });
       const res = await createEmployeeFromChat(fd);
       if (res.error || !res.id) return { ok: false, message: res.error ?? 'Could not add the employee.' };
+      const inv = res.invite;
       return {
         ok: true, link: `/employees/${res.id}`,
-        message: `${res.name} (${res.code}) added${res.linked ? ' and linked to their existing login' : ''}.`,
-        password: res.linked ? undefined : password,
+        message: `${res.name} (${res.code}) added${res.linked ? ' and linked to their existing login' : ''}.${
+          inv ? (inv.sent ? ' Invite email sent.' : ` Invite not sent (${inv.error}) — use “Send invite” on their profile.`) : ''}`,
       };
     }
     case 'add_holiday':

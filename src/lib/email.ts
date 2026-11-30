@@ -9,28 +9,35 @@ import { pushToProfile, pushToRoles } from '@/lib/push';
  * if RESEND_API_KEY or EMAIL_FROM is missing, emails are skipped silently.
  * Called from next/server `after()` so it never slows down the UI.
  */
-async function send(to: string[], subject: string, html: string) {
+export async function send(to: string[], subject: string, html: string): Promise<{ ok: boolean; error?: string }> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   const recipients = [...new Set(to.filter(Boolean))];
-  if (!key || !from || recipients.length === 0) return;
+  if (!key || !from) return { ok: false, error: 'Email isn’t set up (RESEND_API_KEY / EMAIL_FROM).' };
+  if (recipients.length === 0) return { ok: false, error: 'No recipient.' };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from, to: recipients, subject, html }),
     });
-    if (!res.ok) console.error('[email] send failed', res.status, await res.text());
+    if (!res.ok) {
+      const text = await res.text();
+      console.error('[email] send failed', res.status, text);
+      return { ok: false, error: `Resend refused the email (${res.status}).` };
+    }
+    return { ok: true };
   } catch (err) {
     console.error('[email] send error', err);
+    return { ok: false, error: 'Could not reach the email service.' };
   }
 }
 
 const appUrl = () => (process.env.APP_URL ?? '').replace(/\/$/, '');
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
-function layout(title: string, rows: [string, string][], cta?: { label: string; path: string }, note?: string) {
-  const url = appUrl();
+export function layout(title: string, rows: [string, string][], cta?: { label: string; path: string }, note?: string, baseUrl?: string) {
+  const url = baseUrl ?? appUrl();
   return `<!doctype html><html><body style="margin:0;background:#F7F6F4;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1C1917">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #E9E6E2;border-radius:12px">

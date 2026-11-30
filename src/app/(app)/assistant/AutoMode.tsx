@@ -12,7 +12,7 @@ export type Done = { proposal: Proposal; result: { ok: boolean; message: string;
 const MODES: { id: AiMode; label: string; short: string; desc: string; icon: typeof Hand }[] = [
   { id: 'manual', label: 'Manual', short: 'Manual', icon: Hand, desc: 'Every change shows a card. Nothing happens until you click Confirm.' },
   { id: 'smart', label: 'Smart auto', short: 'Smart', icon: ShieldCheck, desc: 'Low-risk changes run straight away. Deductions, rejections, cancellations, revokes, deactivations, removing holidays, adding employees and bulk allocations still ask.' },
-  { id: 'auto', label: 'Full auto', short: 'Full auto', icon: Zap, desc: 'Every change runs straight away, including adding employees (a password is generated and shown once).' },
+  { id: 'auto', label: 'Full auto', short: 'Full auto', icon: Zap, desc: 'Every change runs straight away, including adding employees (they get an invite email to set their password).' },
 ];
 
 /** Company-wide setting for how Ask HR AI applies changes. */

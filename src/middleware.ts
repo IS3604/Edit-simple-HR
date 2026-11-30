@@ -26,7 +26,9 @@ export async function middleware(request: NextRequest) {
   // Refreshes the session when needed; verifies the JWT (locally with asymmetric keys).
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
-  const isLogin = request.nextUrl.pathname.startsWith('/login');
+  const path = request.nextUrl.pathname;
+  // Public: sign-in, and the invite link landing page (it signs the person in).
+  const isLogin = path.startsWith('/login') || path.startsWith('/auth/confirm');
 
   if (!signedIn && !isLogin) {
     const url = request.nextUrl.clone();

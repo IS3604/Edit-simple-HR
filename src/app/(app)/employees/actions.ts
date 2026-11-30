@@ -1,5 +1,8 @@
 'use server';
 
+import { sendInvite, type InviteResult } from '@/lib/invite';
+import type { Role } from '@/lib/types';
+
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireProfile } from '@/lib/auth';
@@ -16,11 +19,13 @@ import {
 const BAN_FOREVER = '876000h';
 
 /** Shared by the Add employee form and the Ask HR AI confirmation card. */
-async function createEmployeeCore(fd: FormData): Promise<{ error?: string; id?: string; linked?: boolean; code?: string; name?: string }> {
+async function createEmployeeCore(fd: FormData): Promise<{ error?: string; id?: string; linked?: boolean; code?: string; name?: string; invite?: InviteResult }> {
   const me = await requireProfile(['superadmin']);
   const parsed = parseNewEmployee(fd);
   if (parsed.error || !parsed.data) return { error: parsed.error };
   const { email, role, password, ...fields } = parsed.data;
+  // Login setup: an invite email (they choose their own password) unless a password was given.
+  const invite = fd.get('login') !== 'password';
 
   const supabase = await createClient();
 
@@ -43,12 +48,14 @@ async function createEmployeeCore(fd: FormData): Promise<{ error?: string; id?: 
   if (existing) {
     profileId = existing.id;
   } else {
-    const pwError = validatePassword(password);
-    if (pwError) return { error: pwError };
+    if (!invite) {
+      const pwError = validatePassword(password);
+      if (pwError) return { error: pwError };
+    }
     const admin = createAdminClient();
     const { data, error } = await admin.auth.admin.createUser({
       email,
-      password,
+      ...(invite ? {} : { password }), // invite: no password until they set one from the email
       email_confirm: true,
       app_metadata: { role },
       user_metadata: { full_name: fields.full_name },
@@ -72,17 +79,19 @@ async function createEmployeeCore(fd: FormData): Promise<{ error?: string; id?: 
   }
 
   revalidatePath('/employees');
-  return { id: emp.id as string, linked: !!existing, code: fields.employee_code, name: fields.full_name };
+  const sent = invite && !existing ? await sendInvite({ email, name: fields.full_name, role }) : undefined;
+  return { id: emp.id as string, linked: !!existing, code: fields.employee_code, name: fields.full_name, invite: sent };
 }
 
 export async function createEmployee(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const r = await createEmployeeCore(fd);
   if (r.error || !r.id) return { error: r.error };
-  redirect(`/employees/${r.id}?created=1${r.linked ? '&linked=1' : ''}`);
+  const inv = r.invite ? (r.invite.sent ? '&invited=1' : '&invited=0') : '';
+  redirect(`/employees/${r.id}?created=1${r.linked ? '&linked=1' : ''}${inv}`);
 }
 
 /** Ask HR AI card: same checks as the form, but returns instead of redirecting. */
-export async function createEmployeeFromChat(fd: FormData): Promise<{ error?: string; id?: string; name?: string; code?: string; linked?: boolean }> {
+export async function createEmployeeFromChat(fd: FormData): Promise<{ error?: string; id?: string; name?: string; code?: string; linked?: boolean; invite?: InviteResult }> {
   return createEmployeeCore(fd);
 }
 
@@ -140,6 +149,21 @@ export async function resetEmployeePassword(_prev: ActionState, fd: FormData): P
   const { error } = await createAdminClient().auth.admin.updateUserById(emp.profile_id, { password });
   if (error) return { error: 'Could not set the password. Please try again.' };
   return { success: 'Password updated. Share it with the employee securely.' };
+}
+
+/** Email (or re-send) the "set up your account" link to an employee. */
+export async function sendEmployeeInvite(_prev: { error?: string; success?: string; link?: string } | undefined, fd: FormData): Promise<{ error?: string; success?: string; link?: string }> {
+  await requireProfile(['superadmin']);
+  const id = String(fd.get('id') ?? '');
+  const supabase = await createClient();
+  const { data: emp } = await supabase.from('employees').select('full_name, email, status, profile:profiles!employees_profile_id_fkey(role, is_active)').eq('id', id).single();
+  if (!emp) return { error: 'Employee not found.' };
+  const profile = emp.profile as unknown as { role: Role; is_active: boolean } | null;
+  if (!profile) return { error: 'This employee has no login yet.' };
+  if (emp.status !== 'active' || !profile.is_active) return { error: 'Reactivate this employee before sending an invite.' };
+  const r = await sendInvite({ email: emp.email as string, name: emp.full_name as string, role: profile.role });
+  if (r.sent) return { success: `Invite sent to ${emp.email}.` };
+  return { error: `${r.error ?? 'Email failed.'}${r.link ? ' Copy the link below and send it yourself.' : ''}`, link: r.link };
 }
 
 export async function saveAllocation(_prev: ActionState, fd: FormData): Promise<ActionState> {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { FormMessage } from '@/components/ui/FormMessage';
 import { useActionToast } from '@/components/ui/Toaster';
@@ -56,20 +56,7 @@ export function EmployeeForm({ action, employee }: Props) {
         )}
       </div>
 
-      {isNew && (
-        <div className="rounded-lg border border-dashed border-line bg-zinc-50/60 p-4">
-          <Field
-            label="Temporary password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="At least 10 characters"
-          />
-          <p className="hint">
-            Share it securely; the employee can change it under My account. Leave blank only if this email already has a login.
-          </p>
-        </div>
-      )}
+      {isNew && <LoginSetup />}
 
       <FormMessage state={state} />
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
@@ -94,5 +81,30 @@ function Field({
       <label htmlFor={name} className="label">{label}</label>
       <input id={name} name={name} className="input" {...rest} />
     </div>
+  );
+}
+
+/** New employee's sign-in: invite email (default) or a temporary password. */
+function LoginSetup() {
+  const [mode, setMode] = useState<'invite' | 'password'>('invite');
+  return (
+    <fieldset className="rounded-lg border border-dashed border-line bg-zinc-50/60 p-4">
+      <legend className="px-1 text-[13px] font-medium text-ink">Sign-in</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {([['invite', 'Email an invite', 'They get a link and choose their own password.'], ['password', 'Set a temporary password', 'You share it with them yourself.']] as const).map(([v, t, d]) => (
+          <label key={v} className={`flex cursor-pointer gap-2.5 rounded-lg border bg-white p-3 text-[13px] ${mode === v ? 'border-brand-300 ring-2 ring-brand/10' : 'border-line'}`}>
+            <input type="radio" name="login" value={v} checked={mode === v} onChange={() => setMode(v)} className="mt-0.5 accent-[#E8622F]" />
+            <span><span className="block font-medium text-ink">{t}</span><span className="text-ink-500">{d}</span></span>
+          </label>
+        ))}
+      </div>
+      {mode === 'password' && (
+        <div className="mt-3">
+          <Field label="Temporary password" name="password" type="password" autoComplete="new-password" placeholder="At least 10 characters" />
+          <p className="hint">They can change it under My account.</p>
+        </div>
+      )}
+      <p className="hint mt-2">If this email already has a login, it’s linked and nothing is sent.</p>
+    </fieldset>
   );
 }

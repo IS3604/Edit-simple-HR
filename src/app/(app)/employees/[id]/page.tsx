@@ -19,6 +19,7 @@ import { updateEmployee } from '../actions';
 import { AllocationForm } from './AllocationForm';
 import { StatusForm } from './StatusForm';
 import { PasswordForm } from './PasswordForm';
+import { InviteForm } from './InviteForm';
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
@@ -27,7 +28,7 @@ export default async function EmployeePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; linked?: string }>;
+  searchParams: Promise<{ created?: string; linked?: string; invited?: string }>;
 }) {
   const me = await requireProfile(['superadmin', 'admin']);
   const { id } = await params;
@@ -77,7 +78,13 @@ export default async function EmployeePage({
       {sp.created && (
         <div role="status" className="mb-6 flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          Employee added{sp.linked ? ' and linked to their existing login' : ' with a sign-in'}. {isSuper && 'Next: set their monthly allocation.'}
+          Employee added{sp.linked ? ' and linked to their existing login' : ' with a sign-in'}.
+          {sp.invited === '1' && ' Invite email sent — they’ll choose their own password.'} {isSuper && 'Next: set their monthly allocation.'}
+        </div>
+      )}
+      {sp.created && sp.invited === '0' && (
+        <div role="alert" className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          The invite email couldn’t be sent. Use <strong>Send invite</strong> below to try again, or copy the link it gives you and send it yourself.
         </div>
       )}
 
@@ -119,8 +126,14 @@ export default async function EmployeePage({
             </Card>
             {employee.profile_id && !isSelf && (
               <Card className="overflow-hidden">
-                <CardHeader title="Reset password" description="Set a new temporary password" />
-                <div className="p-5"><PasswordForm id={employee.id} /></div>
+                <CardHeader title="Sign-in" description="Email a link to set their own password, or set one yourself" />
+                <div className="space-y-5 p-5">
+                  <InviteForm id={employee.id} email={employee.email} />
+                  <details className="group">
+                    <summary className="cursor-pointer list-none text-[13px] font-medium text-ink-500 hover:text-ink">Or set a temporary password…</summary>
+                    <div className="mt-3"><PasswordForm id={employee.id} /></div>
+                  </details>
+                </div>
               </Card>
             )}
           </div>
