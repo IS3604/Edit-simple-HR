@@ -216,6 +216,9 @@ ok('run_monthly_accrual is idempotent across all employees');
 // ===== Phases 4–6: apply, approve, cancel, grants, overview =====
 await db.exec(`update leave_requests set status='cancelled' where employee_id='${e1}' and status='pending'`);
 await db.exec(`update leave_balances set casual=1.5, wfh=4 where employee_id='${e1}'`); // normalise after the back-dated runs above
+// Pin "today" to the 1st of this month so the tests don't fail in the last days of a month.
+await db.exec(`create or replace function public.today_local() returns date language sql stable security definer set search_path = public as
+  $$ select date_trunc('month', (now() at time zone 'Asia/Kolkata'))::date $$`);
 const today = (await db.query(`select today_local()::text t`)).rows[0].t;
 const wd = (await db.query(`select d::date::text d from generate_series($1::date, (date_trunc('month',$1::date)+interval '1 month -1 day')::date, '1 day') d
   where extract(dow from d) not in (0,6) and d::date not in (select holiday_date from holidays) order by d limit 2`, [today])).rows.map(r => r.d);

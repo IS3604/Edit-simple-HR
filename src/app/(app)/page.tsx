@@ -1,3 +1,4 @@
+import { CancelButton } from '@/components/CancelButton';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, ClipboardList, Users } from 'lucide-react';
 import { isStaff, requireProfile } from '@/lib/auth';
@@ -250,7 +251,11 @@ async function EmployeeDashboard({ firstName, employeeId, active }: { firstName:
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
         <Card className="overflow-hidden lg:col-span-2">
           <CardHeader title="Pending & upcoming" action={<Link href="/leave" className="text-[13px] font-medium text-brand-700 hover:underline">All requests</Link>} />
-          <RequestsTable rows={upcoming} empty="Nothing planned yet" emptyDescription="When you book time off it’ll show up here." />
+          <RequestsTable rows={upcoming} empty="Nothing planned yet" emptyDescription="When you book time off it’ll show up here."
+            action={(r) =>
+              r.status === 'pending' ? <CancelButton id={r.id} />
+              : r.status === 'approved' && (r.start_date > today || (r.leave_type === 'wfh' && r.start_date === today)) ? <CancelButton id={r.id} approved />
+              : null} />
         </Card>
         <div className="space-y-6">
           <Card className="overflow-hidden">
