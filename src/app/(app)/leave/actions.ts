@@ -17,7 +17,7 @@ function refresh() {
 }
 
 export async function applyLeave(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  await requireProfile(['employee']);
+  await requireProfile(['employee', 'admin']);
   const type = String(fd.get('leave_type') ?? '') as LeaveType;
   const duration = String(fd.get('duration') ?? 'full'); // full | first | second
   const start = String(fd.get('start_date') ?? '');

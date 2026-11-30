@@ -13,7 +13,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/', label: 'Dashboard', icon: 'dashboard', roles: ALL },
       { href: '/assistant', label: 'Ask HR AI', icon: 'assistant', roles: ['superadmin'] },
-      { href: '/leave', label: 'My leave', icon: 'leave', roles: ['employee'] },
+      { href: '/leave', label: 'My leave', icon: 'leave', roles: ['employee', 'admin'] },
     ],
   },
   {

@@ -14,7 +14,7 @@ import { ApplyDialog } from './ApplyDialog';
 export const metadata = { title: 'My leave' };
 
 export default async function MyLeavePage() {
-  const me = await requireProfile(['employee']);
+  const me = await requireProfile(['employee', 'admin']);
   const emp = me.employee;
 
   if (!emp) {
@@ -47,14 +47,14 @@ export default async function MyLeavePage() {
       {overview && <BalanceCards row={overview} />}
 
       <Card className="mt-6 overflow-hidden">
-        <CardHeader title="Requests" description="Cancel a pending request, or approved leave that hasn’t started." />
+        <CardHeader title="Requests" description="Cancel a pending request, approved leave that hasn’t started, or WFH up to the day itself." />
         <RequestsTable
           rows={requests}
           empty="No requests yet"
           emptyDescription="Use “Apply for leave / WFH” to make your first request."
           action={(r) =>
             r.status === 'pending' ? <CancelButton id={r.id} />
-            : r.status === 'approved' && r.start_date > today ? <CancelButton id={r.id} approved />
+            : r.status === 'approved' && (r.start_date > today || (r.leave_type === 'wfh' && r.start_date === today)) ? <CancelButton id={r.id} approved />
             : null}
         />
       </Card>
