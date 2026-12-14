@@ -1,3 +1,4 @@
+import { Celebrations } from '@/components/Celebrations';
 import { CancelButton } from '@/components/CancelButton';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, ClipboardList, Users } from 'lucide-react';
@@ -141,7 +142,8 @@ async function StaffDashboard({ firstName, myEmployeeId, isSuper }: { firstName:
           )}
         </Card>
 
-        <Card className="overflow-hidden lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
+        <Card className="overflow-hidden">
           <CardHeader title="Who’s out" action={<Link href="/calendar" className="text-[13px] font-medium text-brand-700 hover:underline">Calendar</Link>} />
           {[{ title: 'Today', rows: outToday }, { title: 'Next 7 days', rows: later }].map((b) => (
             <div key={b.title} className="border-b border-line last:border-b-0">
@@ -161,6 +163,8 @@ async function StaffDashboard({ firstName, myEmployeeId, isSuper }: { firstName:
             </div>
           ))}
         </Card>
+        <Celebrations today={today} linkPeople />
+        </div>
       </div>
     </>
   );
@@ -277,6 +281,7 @@ async function EmployeeDashboard({ firstName, employeeId, active }: { firstName:
             <CardHeader title="Recent activity" />
             <ActivityList rows={(txns ?? []) as LeaveTxn[]} />
           </Card>
+          <Celebrations today={today} />
         </div>
       </div>
     </>

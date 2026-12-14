@@ -5,6 +5,8 @@ export async function middleware(request: NextRequest) {
   // Server actions (Apply, Grant, Approve…) verify the user themselves inside the action,
   // so skip the extra auth round-trip here — it made every button press slower.
   if (request.method === 'POST' && request.headers.has('next-action')) return NextResponse.next();
+  // Scheduled jobs authenticate with CRON_SECRET inside the route.
+  if (request.nextUrl.pathname.startsWith('/api/cron/')) return NextResponse.next();
 
   let response = NextResponse.next({ request });
 

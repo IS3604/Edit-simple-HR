@@ -304,11 +304,17 @@ e = await err(as(P.ravi.uid, `select cancel_request($1) j`, [r.id]));
 assert.match(e?.message ?? '', /already cancelled/);
 ok('Ravi cancels approved future leave → 2 EL refunded exactly once');
 
-TODAY = '2026-01-12';
+TODAY = '2026-01-13';
 const wfhReq = (await sys(`select id from leave_requests where employee_id=$1 and leave_type='wfh' and status='approved'`, [P.ravi.emp])).rows[0].id;
 e = await err(as(P.ravi.uid, `select cancel_request($1)`, [wfhReq]));
-assert.match(e?.message ?? '', /already started/);
-ok('leave that already started cannot be cancelled');
+assert.match(e?.message ?? '', /WFH that has already started/);
+const oneDay = await apply(P.ravi, 'wfh', '2026-01-20', '2026-01-20');
+assert.equal(oneDay.status, 'approved'); const w0 = (await bal(P.ravi)).w;
+TODAY = '2026-01-20';
+const cw = (await as(P.ravi.uid, `select cancel_request($1) j`, [oneDay.id])).rows[0].j;
+assert.equal(+cw.refunded, 1); assert.equal((await bal(P.ravi)).w, w0 + 1);
+TODAY = '2026-01-12';
+ok('WFH cancellable on the day itself (refunded); WFH that started earlier is not');
 
 e = await err(as(P.meera.uid, `select cancel_request($1)`, [wfhReq]));
 assert.match(e?.message ?? '', /not found/);

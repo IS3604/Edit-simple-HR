@@ -33,6 +33,7 @@ export function EmployeeForm({ action, employee }: Props) {
           </div>
         )}
         <Field label="Joining date" name="joining_date" type="date" defaultValue={employee?.joining_date} required />
+        <Field label="Date of birth (optional)" name="date_of_birth" type="date" defaultValue={employee?.date_of_birth ?? undefined} min="1940-01-01" max="2015-12-31" />
         <Field label="Department" name="department" defaultValue={employee?.department} placeholder="Design" />
         <Field label="Designation" name="designation" defaultValue={employee?.designation} placeholder="Video Editor" />
         <div>

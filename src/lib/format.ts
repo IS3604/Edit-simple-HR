@@ -7,6 +7,14 @@ export function formatDate(iso: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d);
 }
 
+const dayMonthFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+/** "2026-03-14" → "14 Mar" (no year). */
+export function formatDayMonth(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? '—' : dayMonthFmt.format(d);
+}
+
 /** 1 → "1", 1.5 → "1.5", "2.0" → "2" */
 export function days(n: number | string | null | undefined): string {
   const v = Number(n ?? 0);

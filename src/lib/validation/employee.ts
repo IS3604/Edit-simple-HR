@@ -6,6 +6,8 @@ export type EmployeeInput = {
   department: string;
   designation: string;
   joining_date: string;
+  /** undefined = not on the form (e.g. AI edits) → left unchanged */
+  date_of_birth?: string | null;
   category: EmployeeCategory;
 };
 
@@ -25,6 +27,7 @@ export function parseEmployeeFields(fd: FormData): { data?: EmployeeInput; error
     department: str(fd, 'department'),
     designation: str(fd, 'designation'),
     joining_date: str(fd, 'joining_date'),
+    ...(fd.has('date_of_birth') ? { date_of_birth: str(fd, 'date_of_birth') || null } : {}),
     category: str(fd, 'category') as EmployeeCategory,
   };
   if (data.full_name.length < 2 || data.full_name.length > 100) return { error: 'Enter the full name (2–100 characters).' };
@@ -32,6 +35,8 @@ export function parseEmployeeFields(fd: FormData): { data?: EmployeeInput; error
     return { error: 'Employee ID: up to 20 letters, numbers, - or _.' };
   if (data.department.length > 80 || data.designation.length > 80) return { error: 'Department and designation must be under 80 characters.' };
   if (!isValidDate(data.joining_date)) return { error: 'Enter a valid joining date.' };
+  if (data.date_of_birth && (!isValidDate(data.date_of_birth) || data.date_of_birth < '1940-01-01' || data.date_of_birth > '2015-12-31'))
+    return { error: 'Enter a valid date of birth (or leave it empty).' };
   if (!CATEGORIES.includes(data.category)) return { error: 'Choose a category.' };
   return { data };
 }

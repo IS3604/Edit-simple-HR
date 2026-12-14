@@ -7,7 +7,7 @@ import {
   CATEGORY_LABEL, EMPLOYEE_COLUMNS, REQUEST_COLUMNS, ROLE_LABEL,
   type Employee, type LeaveOverview, type LeaveRequest, type LeaveTxn, type Role,
 } from '@/lib/types';
-import { days, formatDate } from '@/lib/format';
+import { days, formatDate, formatDayMonth } from '@/lib/format';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
@@ -103,6 +103,7 @@ export default async function EmployeePage({
               <Item label="Department" value={employee.department} />
               <Item label="Designation" value={employee.designation} />
               <Item label="Joining date" value={formatDate(employee.joining_date)} />
+              <Item label="Birthday" value={formatDayMonth(employee.date_of_birth)} />
               <Item label="Category" value={CATEGORY_LABEL[employee.category]} />
               {overview && (
                 <Item label="Monthly allocation"
