@@ -54,7 +54,7 @@ export function RequestsTable({
               <Td><Badge tone={typeTone[r.leave_type]}>{LEAVE_SHORT[r.leave_type]}</Badge></Td>
               <Td className="whitespace-nowrap text-ink-700">
                 {formatDate(r.start_date)}
-                {r.end_date !== r.start_date && <span className="text-ink-400"> → </span>}
+                {r.end_date !== r.start_date && <span className="text-ink-500"> → </span>}
                 {r.end_date !== r.start_date && formatDate(r.end_date)}
                 {r.half_day && <span className="block text-xs text-ink-500">{r.half_day_session === 'first' ? 'First half' : 'Second half'}</span>}
               </Td>
@@ -64,7 +64,7 @@ export function RequestsTable({
                 {r.leave_type === 'unpaid' && <span className="block text-xs font-normal text-red-700">Salary deducted</span>}
               </Td>
               <Td className="max-w-[240px] text-ink-600">
-                <span className="line-clamp-2" title={r.reason || undefined}>{r.reason || <span className="text-ink-400">—</span>}</span>
+                <span className="line-clamp-2" title={r.reason || undefined}>{r.reason || <span className="text-ink-500">—</span>}</span>
               </Td>
               <Td>
                 <div className="flex flex-wrap items-center gap-1">

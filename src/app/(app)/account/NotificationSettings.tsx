@@ -37,7 +37,7 @@ export function NotificationSettings({ superadmin }: { superadmin: boolean }) {
         {superadmin ? 'You’ll be notified when someone requests extra days.' : 'You’ll be notified when your extra-day requests are decided.'}
       </p>
       <div className="flex items-center gap-2.5 rounded-md bg-zinc-50 px-3 py-2.5 text-[13px] text-ink-600">
-        {state === 'on' ? <Bell className="h-4 w-4 text-emerald-600" /> : <BellOff className="h-4 w-4 text-ink-400" />}
+        {state === 'on' ? <Bell className="h-4 w-4 text-emerald-600" /> : <BellOff className="h-4 w-4 text-ink-500" />}
         {state ? TEXT[state] : 'Checking…'}
       </div>
       <div className="flex flex-wrap gap-2">

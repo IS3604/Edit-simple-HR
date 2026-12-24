@@ -45,7 +45,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
   const action = (r: LeaveRequest) => {
     if (r.status === 'pending') {
-      if (!isSuper) return <span className="text-xs text-ink-400">Awaiting Superadmin</span>;
+      if (!isSuper) return <span className="text-xs text-ink-500">Awaiting Superadmin</span>;
       return <DecideForm id={r.id} disabledReason={myEmployeeId && r.employee_id === myEmployeeId ? 'Needs another approver' : undefined} />;
     }
     if (isSuper && r.status === 'approved' && (r.start_date > today || (r.leave_type === 'wfh' && r.start_date === today))) return <CancelButton id={r.id} approved />;

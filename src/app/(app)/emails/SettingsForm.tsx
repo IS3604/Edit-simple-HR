@@ -24,7 +24,7 @@ export function SettingsForm({ senders, defaultSender, domain, person, team }: {
         </p>
       </div>
       <fieldset className="space-y-2.5">
-        <legend className="label">Birthday & work-anniversary emails <span className="font-normal text-ink-400">(sent 9:00 am)</span></legend>
+        <legend className="label">Birthday & work-anniversary emails <span className="font-normal text-ink-500">(sent 9:00 am)</span></legend>
         <label className="flex items-start gap-2.5 text-sm">
           <input type="checkbox" name="celebrate_person" defaultChecked={person} className="mt-0.5" />
           <span>Wish the person by email</span>

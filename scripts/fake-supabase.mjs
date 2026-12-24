@@ -1,0 +1,175 @@
+// Local stand-in for Supabase (Auth + PostgREST subset) with sample data, for
+// viewing every page without a real project. Dev/visual checks only.
+// Usage: node scripts/fake-supabase.mjs   (listens on :54321)
+// Sign in by setting the cookie from /_fake/login?as=super|admin|emp on the app.
+import http from 'node:http';
+
+const T = '2026-12-24';
+const d = (n) => { const x = new Date(`${T}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const uid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+
+const people = [
+  ['Animesh Kumar', 'Management', 'Founder', 'office', 'superadmin', '1990-03-02', '2021-04-01'],
+  ['Ishita Verma', 'HR', 'HR Manager', 'office', 'admin', '1994-12-27', '2022-06-13'],
+  ['Asha Rao', 'Design', 'Designer', 'office', 'employee', '1996-12-26', '2025-01-02'],
+  ['Kabir Mehta', 'Video', 'Video Editor', 'office', 'employee', '2000-02-29', '2023-12-24'],
+  ['Meera Iyer', 'Video', 'Senior Editor', 'permanent_wfh', 'employee', null, '2023-03-10'],
+  ['Rohan Das', 'Design', 'Motion Designer', 'office', 'employee', '1998-07-14', '2024-08-19'],
+  ['Priya Nair', 'Video', 'Colorist', 'office', 'employee', '1997-05-21', '2024-02-05'],
+  ['Neha Gupta', 'Accounts', 'Accountant', 'office', 'employee', '1993-10-02', '2022-11-01'],
+  ['Vikram Shah', 'Design', 'Junior Designer', 'office', 'employee', '2001-01-11', '2025-12-29'],
+  ['Sara Khan', 'Video', 'Editor', 'permanent_wfh', 'employee', '1999-09-09', '2024-05-06'],
+];
+const profiles = people.map(([n, , , , role], i) => ({ id: uid(i + 1), email: `${n.split(' ')[0].toLowerCase()}@editsimple.in`, full_name: n, role, is_active: true, created_at: '2025-01-01T00:00:00Z' }));
+const employees = people.map(([n, dept, des, cat, , dob, join], i) => ({
+  id: uid(100 + i), profile_id: uid(i + 1), employee_code: `ES${String(i + 1).padStart(3, '0')}`, full_name: n,
+  email: `${n.split(' ')[0].toLowerCase()}@editsimple.in`, department: dept, designation: des, joining_date: join,
+  date_of_birth: dob, category: cat, status: 'active', created_at: '2025-01-01T00:00:00Z',
+}));
+const E = (i) => employees[i].id;
+const bal = [[0, 0, 0], [2, 9, 3], [3, 12.5, 2], [1, 6, 0], [4, 15, 0], [0, 4, 1], [2, 8, 3], [5, 18, 4], [1, 1, 4], [2, 7, 0]];
+const leave_balances = employees.map((e, i) => ({ employee_id: e.id, casual: bal[i][0], earned: bal[i][1], wfh: e.category === 'permanent_wfh' ? 0 : bal[i][2], casual_year: 2026, wfh_month: '2026-12-01' }));
+const leave_allocations = employees.map((e) => ({ employee_id: e.id, casual_per_month: 1, earned_per_month: 1, wfh_per_month: e.category === 'permanent_wfh' ? 0 : 4 }));
+let rid = 0;
+const req = (i, type, s, e, days, status, extra = {}) => ({
+  id: uid(500 + ++rid), employee_id: E(i), leave_type: type, start_date: s, end_date: e, days, reason: extra.reason ?? '',
+  status, decision_note: '', created_at: `${d(extra.ago ?? -2)}T09:12:00Z`, decided_at: status === 'pending' ? null : `${d(-1)}T10:00:00Z`,
+  half_day: !!extra.half, half_day_session: extra.half ?? null, is_extra: !!extra.isExtra, extra_days: extra.extraDays ?? 0,
+  auto_approved: status === 'approved' && !extra.isExtra, cancelled_by: null, decided_by: status === 'pending' ? null : uid(1),
+});
+const leave_requests = [
+  req(3, 'unpaid', d(4), d(6), 3, 'pending', { reason: 'Family function in Jaipur', ago: -2 }),
+  req(2, 'wfh', d(6), d(7), 2, 'pending', { reason: 'Plumber visit at home', isExtra: true, ago: -1 }),
+  req(4, 'unpaid', d(11), d(11), 1, 'pending', { reason: 'Personal work', ago: 0 }),
+  req(5, 'earned', d(0), d(2), 3, 'approved'),
+  req(6, 'casual', d(0), d(0), 1, 'approved'),
+  req(2, 'wfh', d(0), d(0), 1, 'approved'),
+  req(3, 'wfh', d(0), d(0), 0.5, 'approved', { half: 'first' }),
+  req(7, 'casual', d(2), d(2), 1, 'approved'),
+  req(2, 'casual', d(7), d(7), 1, 'approved'),
+  req(2, 'earned', d(12), d(16), 5, 'approved'),
+  req(8, 'wfh', d(-3), d(-3), 0.5, 'cancelled', { half: 'second' }),
+  req(3, 'unpaid', d(-10), d(-10), 1, 'rejected'),
+  req(1, 'earned', d(-20), d(-18), 3, 'approved'),
+];
+const leave_transactions = [
+  { id: 9, employee_id: E(2), leave_type: 'wfh', kind: 'debit', amount: -1, balance_after: 2, note: 'WFH, 24 Dec', created_at: `${d(-1)}T09:00:00Z`, period: '2026-12-01' },
+  { id: 8, employee_id: E(2), leave_type: 'wfh', kind: 'monthly_credit', amount: 4, balance_after: 4, note: 'Monthly credit', created_at: '2026-12-01T00:05:00Z', period: '2026-12-01' },
+  { id: 7, employee_id: E(2), leave_type: 'casual', kind: 'monthly_credit', amount: 1, balance_after: 3, note: 'Monthly credit', created_at: '2026-12-01T00:05:00Z', period: '2026-12-01' },
+  { id: 6, employee_id: E(2), leave_type: 'earned', kind: 'monthly_credit', amount: 1, balance_after: 12.5, note: 'Monthly credit', created_at: '2026-12-01T00:05:00Z', period: '2026-12-01' },
+  { id: 5, employee_id: E(2), leave_type: 'casual', kind: 'debit', amount: -1, balance_after: 2, note: 'Casual leave, 28 Nov', created_at: '2026-11-27T10:00:00Z', period: '2026-11-01' },
+];
+const special_grants = [
+  { id: uid(900), employee_id: E(3), leave_type: 'earned', days: 2, reason: 'Weekend shoot for client launch', granted_on: d(-6), granted_by: uid(1), revoked_at: null, revoked_days: 0, revoke_owed: 0, updated_at: null },
+  { id: uid(901), employee_id: E(2), leave_type: 'wfh', days: 1, reason: 'Home internet install', granted_on: d(-12), granted_by: uid(1), revoked_at: null, revoked_days: 0, revoke_owed: 0, updated_at: null },
+  { id: uid(902), employee_id: E(6), leave_type: 'casual', days: -1, reason: 'Unreported absence on 3 Dec', granted_on: d(-18), granted_by: uid(1), revoked_at: null, revoked_days: 0, revoke_owed: 0, updated_at: null },
+];
+const holidays = [
+  ['2026-12-25', 'Christmas'], ['2027-01-01', 'New Year’s Day'], ['2027-01-26', 'Republic Day'], ['2027-03-22', 'Holi'], ['2026-11-08', 'Diwali'], ['2026-10-02', 'Gandhi Jayanti'],
+].map(([holiday_date, name], i) => ({ id: uid(800 + i), holiday_date, name }));
+const app_settings = [{ id: 1, weekend_days: [0, 6], timezone: 'Asia/Kolkata', el_cap: 20, ai_mode: 'smart', celebrate_email_person: true, celebrate_email_team: false, email_senders: ['hr@editsimple.in'], updated_at: null }];
+const announcements = [
+  { id: uid(950), created_at: `${d(-2)}T06:30:00Z`, subject: 'Office closed on 25 December', from_address: 'hr@editsimple.in', audience: { label: 'Everyone (10)' }, recipients: 10, delivered: 10, failed: 0, body: '' },
+];
+const assistant_chats = [
+  { id: uid(970), user_id: uid(1), title: 'Who is on leave next week?', created_at: `${d(-1)}T08:00:00Z`, updated_at: `${d(-1)}T08:01:00Z` },
+  { id: uid(971), user_id: uid(1), title: 'Unpaid days in November', created_at: `${d(-4)}T08:00:00Z`, updated_at: `${d(-4)}T08:01:00Z` },
+];
+const tables = { profiles, employees, leave_balances, leave_allocations, leave_requests, leave_transactions, special_grants, holidays, app_settings, announcements, assistant_chats, assistant_messages: [], assistant_cache: [], push_subscriptions: [], celebration_log: [] };
+
+// leave_overview view
+const overview = () => employees.map((e, i) => {
+  const a = leave_allocations[i], b = leave_balances[i];
+  const pend = (t) => leave_requests.filter((r) => r.employee_id === e.id && r.status === 'pending' && r.leave_type === t).reduce((s, r) => s + r.days, 0);
+  return { employee_id: e.id, full_name: e.full_name, employee_code: e.employee_code, email: e.email, department: e.department, category: e.category, status: e.status,
+    casual_per_month: a.casual_per_month, earned_per_month: a.earned_per_month, wfh_per_month: a.wfh_per_month, casual: b.casual, earned: b.earned, wfh: b.wfh,
+    pending_casual: pend('casual'), pending_earned: pend('earned'), pending_wfh: pend('wfh'), pending_unpaid: pend('unpaid'), unpaid_month: i === 3 ? 1 : 0, unpaid_year: i === 3 ? 2 : 0 };
+});
+
+const FK = { employee: { employees: (row) => row.employee_id ? ['id', row.employee_id] : ['profile_id', row.id] }, profile: { profiles: (row) => ['id', row.profile_id] }, granter: { profiles: (row) => ['id', row.granted_by] } };
+
+function splitTop(s) { const out = []; let depth = 0, cur = ''; for (const ch of s) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; }
+function project(row, select, tableName) {
+  if (!select || select === '*') return { ...row };
+  const o = {};
+  for (const part of splitTop(select)) {
+    const m = part.match(/^(?:(\w+):)?(\w+)(?:!\w+)?\((.*)\)$/s);
+    if (m) {
+      const alias = m[1] ?? m[2], table = m[2];
+      const rule = FK[alias]?.[table] ?? FK[table.replace(/s$/, '')]?.[table];
+      const src = tables[table] ?? [];
+      let rel = null;
+      if (rule) { const [col, val] = rule(row); const hits = src.filter((r) => r[col] === val); rel = hits[0] ? project(hits[0], m[3], table) : null; if (tableName === 'profiles' && alias === 'employee') rel = hits.map((h) => project(h, m[3], table)); }
+      o[alias] = rel;
+    } else if (part === '*') Object.assign(o, row);
+    else { const [name, alias] = part.split(':').reverse(); o[alias && part.includes(':') ? part.split(':')[0] : name] = row[name.split('::')[0]]; }
+  }
+  return o;
+}
+const cast = (v) => (v === 'null' ? null : v === 'true' ? true : v === 'false' ? false : v);
+function test(row, col, expr) {
+  const [op, ...rest] = expr.split('.'); const raw = rest.join('.'); const v = row[col];
+  switch (op) {
+    case 'eq': return String(v) === raw; case 'neq': return String(v) !== raw;
+    case 'gt': return v > raw; case 'gte': return v >= raw; case 'lt': return v < raw; case 'lte': return v <= raw;
+    case 'is': return v === cast(raw) || (raw === 'null' && v == null);
+    case 'in': return raw.replace(/^\(|\)$/g, '').split(',').map((x) => x.replace(/^"|"$/g, '')).includes(String(v));
+    case 'ilike': case 'like': return String(v ?? '').toLowerCase().includes(raw.replace(/[%*]/g, '').toLowerCase());
+    case 'not': return !test(row, col, raw);
+    default: return true;
+  }
+}
+function orFilter(row, expr) { return splitTop(expr.replace(/^\(|\)$/g, '')).some((c) => { const [col, ...r] = c.split('.'); return test(row, col, r.join('.')); }); }
+
+function query(table, params) {
+  let rows = table === 'leave_overview' ? overview() : [...(tables[table] ?? [])];
+  for (const [k, v] of params) {
+    if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) continue;
+    if (k === 'or') rows = rows.filter((r) => orFilter(r, v));
+    else if (!k.includes('.')) rows = rows.filter((r) => test(r, k, v));
+  }
+  const order = params.get('order');
+  if (order) for (const o of order.split(',').reverse()) { const [c, dir] = o.split('.'); rows.sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (dir === 'desc' ? -1 : 1)); }
+  const total = rows.length; const off = Number(params.get('offset') ?? 0); const lim = params.get('limit');
+  rows = rows.slice(off, lim ? off + Number(lim) : undefined);
+  return { rows: rows.map((r) => project(r, params.get('select'), table)), total };
+}
+
+const rpc = {
+  hr_overview: () => ({ total: 10, permanent_wfh: 2, office: 8, hybrid: 0, on_leave_today: 2, wfh_today: 2, pending_leave: 2, pending_wfh: 1, pending_unpaid: 2, unpaid_month: 1, today: T }),
+  team_calendar: (b) => leave_requests.filter((r) => r.status === 'approved' && r.end_date >= b.p_from && r.start_date <= b.p_to)
+    .map((r) => ({ employee_id: r.employee_id, full_name: employees.find((e) => e.id === r.employee_id).full_name, leave_type: r.leave_type, start_date: r.start_date, end_date: r.end_date, half_day: r.half_day, half_day_session: r.half_day_session })),
+  upcoming_celebrations: () => [
+    { employee_id: E(3), full_name: 'Kabir Mehta', department: 'Video', kind: 'anniversary', on_date: T, years: 3 },
+    { employee_id: E(2), full_name: 'Asha Rao', department: 'Design', kind: 'birthday', on_date: d(2), years: null },
+    { employee_id: E(1), full_name: 'Ishita Verma', department: 'HR', kind: 'birthday', on_date: d(3), years: null },
+    { employee_id: E(8), full_name: 'Vikram Shah', department: 'Design', kind: 'anniversary', on_date: d(5), years: 1 },
+  ],
+  hr_data_version: () => 1,
+};
+
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+export const tokenFor = (who) => { const p = profiles[{ super: 0, admin: 1, emp: 2 }[who] ?? 0]; return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: p.id, email: p.email, role: 'authenticated', aud: 'authenticated', exp: 4102444800, iat: 1700000000 })}.c2ln`; };
+const whoFromAuth = (h) => { try { return JSON.parse(Buffer.from((h ?? '').replace('Bearer ', '').split('.')[1], 'base64url').toString()).sub; } catch { return null; } };
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  let body = ''; for await (const c of req) body += c;
+  const send = (status, data, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(data === undefined ? '' : JSON.stringify(data)); };
+  if (url.pathname === '/auth/v1/user') {
+    const sub = whoFromAuth(req.headers.authorization); const p = profiles.find((x) => x.id === sub);
+    return p ? send(200, { id: p.id, email: p.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: p.created_at }) : send(401, { msg: 'no user' });
+  }
+  if (url.pathname.startsWith('/auth/v1/.well-known')) return send(200, { keys: [] });
+  if (url.pathname.startsWith('/auth/v1/')) return send(200, {});
+  const m = url.pathname.match(/^\/rest\/v1\/(rpc\/)?(\w+)$/);
+  if (!m) return send(404, { message: 'not found' });
+  if (m[1]) { const fn = rpc[m[2]]; return fn ? send(200, fn(body ? JSON.parse(body) : Object.fromEntries(url.searchParams))) : send(200, null); }
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(201, []);
+  const { rows, total } = query(m[2], url.searchParams);
+  const single = (req.headers.accept ?? '').includes('vnd.pgrst.object');
+  const headers = { 'content-range': `0-${Math.max(0, rows.length - 1)}/${total}` };
+  if (req.method === 'HEAD') return send(200, undefined, headers);
+  if (single) return rows.length ? send(200, rows[0], headers) : send(406, { code: 'PGRST116', message: 'no rows', details: '', hint: '' });
+  return send(200, rows, headers);
+}).listen(54321, () => console.log('fake supabase on :54321'));

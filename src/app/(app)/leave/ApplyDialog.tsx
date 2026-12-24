@@ -26,7 +26,7 @@ export function ApplyDialog({ ctx, label = 'Apply for leave / WFH', disabled = f
 
   return (
     <>
-      <Button type="button" onClick={() => setOpen(true)} disabled={disabled} title="Shortcut: N">
+      <Button type="button" variant="brand" onClick={() => setOpen(true)} disabled={disabled} title="Shortcut: N">
         <Plus className="h-4 w-4" /> {label}
       </Button>
       <Modal open={open} onClose={close} title="New leave / WFH request"

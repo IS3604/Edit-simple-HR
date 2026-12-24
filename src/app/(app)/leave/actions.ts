@@ -1,7 +1,6 @@
 'use server';
 
 import { after } from 'next/server';
-import { revalidatePath } from 'next/cache';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { friendlyDbError } from '@/lib/validation/employee';
@@ -12,9 +11,9 @@ import type { ActionState, LeaveType } from '@/lib/types';
 const TYPES: LeaveType[] = ['casual', 'earned', 'wfh', 'unpaid'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function refresh() {
-  for (const p of ['/', '/leave', '/requests', '/balances', '/calendar']) revalidatePath(p);
-}
+/** No revalidatePath: the form refreshes the page in the background (useActionToast refresh),
+ *  so the button stops spinning as soon as the change is saved. */
+function refresh(_employeeId?: string) {}
 
 export async function applyLeave(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireProfile(['employee', 'admin']);

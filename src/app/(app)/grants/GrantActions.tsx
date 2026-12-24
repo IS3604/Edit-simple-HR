@@ -20,8 +20,8 @@ export function GrantActions({ grant }: { grant: Grant }) {
   const [editState, editAction, editing] = useActionState(editGrant, undefined);
   const [revokeState, revokeAction, revoking] = useActionState(revokeGrant, undefined);
   const revokeForm = useRef<HTMLFormElement>(null);
-  useActionToast(editState);
-  useActionToast(revokeState);
+  useActionToast(editState, { refresh: true });
+  useActionToast(revokeState, { refresh: true });
   useEffect(() => { if (editState?.success) setEditOpen(false); }, [editState]);
   useEffect(() => { if (revokeState) setRevokeOpen(false); }, [revokeState]);
   const isDeduction = Number(grant.days) < 0;

@@ -65,7 +65,7 @@ export function ModeSwitch({ initial }: { initial: AiMode }) {
             </button>
           ))}
           {err && <p className="px-3 py-1.5 text-xs text-red-600">{err}</p>}
-          <p className="border-t border-line px-3 pb-1 pt-2 text-2xs text-ink-400">Applies to all Superadmins. Every change still goes through the app’s normal checks.</p>
+          <p className="border-t border-line px-3 pb-1 pt-2 text-2xs text-ink-500">Applies to all Superadmins. Every change still goes through the app’s normal checks.</p>
         </div>
       )}
       <ConfirmDialog open={confirmAuto} onClose={() => setConfirmAuto(false)} onConfirm={() => save('auto')} loading={pending} danger

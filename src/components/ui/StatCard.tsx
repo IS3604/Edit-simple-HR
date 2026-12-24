@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
+import { CountUp } from '@/components/motion';
 
 export function StatCard({
   label,
@@ -24,12 +25,12 @@ export function StatCard({
           </span>
         )}
       </div>
-      <p className="mt-3 text-[26px] font-semibold leading-none  tabular-nums">{value}</p>
+      <p className="num mt-3 text-2xl font-semibold leading-none"><CountUp value={value} /></p>
     </>
   );
-  const cls = 'block rounded-lg border border-line bg-white p-4 shadow-soft transition-colors';
+  const cls = 'block rounded-lg border border-line bg-white p-4';
   return href ? (
-    <Link href={href} className={`${cls} hover:border-ink-300`}>{body}</Link>
+    <Link href={href} className={`${cls} lift`}>{body}</Link>
   ) : (
     <div className={cls}>{body}</div>
   );

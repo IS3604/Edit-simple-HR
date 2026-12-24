@@ -1,15 +1,16 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { Loader2 } from 'lucide-react';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
+type Variant = 'primary' | 'brand' | 'secondary' | 'ghost' | 'danger' | 'success';
 type Size = 'sm' | 'md';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand text-white shadow-xs hover:bg-brand-600 active:bg-brand-700',
-  secondary: 'bg-white text-ink border border-line shadow-xs hover:bg-canvas hover:border-ink-300',
+  primary: 'bg-ink text-white hover:bg-ink-700',
+  brand: 'bg-brand-600 text-white hover:bg-brand-700',
+  secondary: 'bg-white text-ink border border-[#DCD8D4] hover:bg-[#FAF9F8] hover:border-ink-300',
   ghost: 'text-ink-600 hover:bg-black/[0.04] hover:text-ink',
-  danger: 'bg-white text-red-600 border border-red-200 shadow-xs hover:bg-red-50',
-  success: 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700',
+  danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
+  success: 'bg-ink text-white hover:bg-ink-700',
 };
 const sizes: Record<Size, string> = { sm: 'h-8 px-3 text-[13px] gap-1.5', md: 'h-9 px-3.5 text-sm gap-2' };
 

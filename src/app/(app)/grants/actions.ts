@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { friendlyDbError } from '@/lib/validation/employee';
@@ -9,10 +8,9 @@ import type { ActionState, LeaveType } from '@/lib/types';
 
 const validDays = (n: number) => Number.isFinite(n) && n > 0 && n <= 31 && Number.isInteger(n * 2);
 
-function refresh(employeeId?: string) {
-  for (const p of ['/grants', '/balances', '/']) revalidatePath(p);
-  if (employeeId) revalidatePath(`/employees/${employeeId}`);
-}
+/** No revalidatePath: the form refreshes the page in the background (useActionToast refresh),
+ *  so the button stops spinning as soon as the change is saved. */
+function refresh(_employeeId?: string) {}
 
 export async function grantSpecial(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireProfile(['superadmin']);

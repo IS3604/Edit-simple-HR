@@ -15,7 +15,7 @@ export default async function SetPasswordPage() {
         <div className="mb-8 flex justify-center">
           <Image src="/logo.png" alt="EditSimple" width={96} height={58} priority className="h-auto w-24" />
         </div>
-        <div className="rounded-xl border border-line bg-white p-7 shadow-card">
+        <div className="rounded-lg border border-line bg-white p-7">
           <h1 className="text-lg font-semibold text-ink">Choose your password</h1>
           <p className="mt-1 text-sm text-ink-500">For <strong className="font-medium text-ink">{data.user.email}</strong>. At least 10 characters.</p>
           <div className="mt-6"><SetPasswordForm /></div>

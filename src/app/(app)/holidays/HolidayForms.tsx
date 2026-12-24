@@ -39,7 +39,7 @@ export function DeleteHolidayButton({ id }: { id: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
-      <Button type="submit" size="sm" variant="ghost" loading={pending} className="text-ink-400 hover:text-red-600">Remove</Button>
+      <Button type="submit" size="sm" variant="ghost" loading={pending} className="text-ink-500 hover:text-red-600">Remove</Button>
     </form>
   );
 }

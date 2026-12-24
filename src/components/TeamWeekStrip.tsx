@@ -19,16 +19,16 @@ export function TeamWeekStrip({ days, today, headcount }: { days: TeamDay[]; tod
             <span className="text-2xs font-medium uppercase tracking-wide text-ink-500">
               {isToday ? 'Today' : date.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}
             </span>
-            <span className={`font-display text-xl font-semibold leading-tight ${off ? 'text-ink-400' : 'text-ink'}`}>{date.getUTCDate()}</span>
+            <span className={`font-display text-xl font-semibold leading-tight ${off ? 'text-ink-500' : 'text-ink'}`}>{date.getUTCDate()}</span>
             <div className="mt-auto space-y-0.5 text-2xs font-medium">
               {d.holiday ? (
                 <span className="block truncate text-amber-800">{d.holiday}</span>
               ) : d.weekend ? (
-                <span className="text-ink-400">Weekend</span>
+                <span className="text-ink-500">Weekend</span>
               ) : (
                 <>
-                  <span className={`flex items-center gap-1 ${d.away ? 'text-brand-700' : 'text-ink-400'}`}><span className="h-1.5 w-1.5 rounded-full bg-brand" />{d.away} away</span>
-                  <span className={`flex items-center gap-1 ${d.wfh ? 'text-sky-800' : 'text-ink-400'}`}><span className="h-1.5 w-1.5 rounded-full bg-sky-500" />{d.wfh} WFH</span>
+                  <span className={`flex items-center gap-1 ${d.away ? 'text-brand-700' : 'text-ink-500'}`}><span className="h-1.5 w-1.5 rounded-full bg-brand" />{d.away} away</span>
+                  <span className={`flex items-center gap-1 ${d.wfh ? 'text-sky-800' : 'text-ink-500'}`}><span className="h-1.5 w-1.5 rounded-full bg-sky-500" />{d.wfh} WFH</span>
                 </>
               )}
             </div>

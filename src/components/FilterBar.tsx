@@ -35,8 +35,8 @@ export function FilterBar({
     <div className="mb-4 flex flex-wrap items-center gap-2" role="search">
       <div className="relative w-full sm:w-72">
         {pending
-          ? <Loader2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-ink-400" aria-hidden />
-          : <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden />}
+          ? <Loader2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-ink-500" aria-hidden />
+          : <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" aria-hidden />}
         <input
           value={text}
           onChange={(e) => {

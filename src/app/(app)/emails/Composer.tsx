@@ -77,7 +77,7 @@ export function Composer({ senders, people, departments, myEmail }: {
           </select>
         </div>
         <div>
-          <label htmlFor="reply_to" className="label">Reply-to <span className="font-normal text-ink-400">(optional)</span></label>
+          <label htmlFor="reply_to" className="label">Reply-to <span className="font-normal text-ink-500">(optional)</span></label>
           <input id="reply_to" name="reply_to" type="email" className="input" placeholder="Where replies should go" />
         </div>
       </div>
@@ -114,7 +114,7 @@ export function Composer({ senders, people, departments, myEmail }: {
         {audience === 'people' && (
           <div className="mt-3 rounded-lg border border-line">
             <div className="flex items-center gap-2 border-b border-line px-3">
-              <Search className="h-4 w-4 text-ink-400" aria-hidden />
+              <Search className="h-4 w-4 text-ink-500" aria-hidden />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" aria-label="Search people"
                 className="h-9 flex-1 bg-transparent text-sm outline-none" />
               <span className="text-xs text-ink-500">{picked.length} selected</span>
@@ -125,7 +125,7 @@ export function Composer({ senders, people, departments, myEmail }: {
                   <label className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-sm hover:bg-zinc-50">
                     <input type="checkbox" name="people" value={p.id} checked={picked.includes(p.id)} onChange={() => toggle(picked, setPicked, p.id)} />
                     <span className="text-ink">{p.full_name}</span>
-                    {p.department && <span className="text-xs text-ink-400">{p.department}</span>}
+                    {p.department && <span className="text-xs text-ink-500">{p.department}</span>}
                   </label>
                 </li>
               ))}

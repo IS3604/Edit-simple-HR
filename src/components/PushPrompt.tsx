@@ -44,7 +44,7 @@ export function PushPrompt({ compact = false }: { compact?: boolean }) {
             : 'Get an instant notification (with sound) when someone requests extra days.'}
       </p>
       {state !== 'denied' && <Button size="sm" onClick={enable} loading={busy}>Turn on</Button>}
-      <button type="button" onClick={dismiss} className="grid h-7 w-7 place-items-center rounded-md text-ink-400 hover:bg-zinc-100 hover:text-ink" aria-label="Dismiss">
+      <button type="button" onClick={dismiss} className="grid h-7 w-7 place-items-center rounded-md text-ink-500 hover:bg-zinc-100 hover:text-ink" aria-label="Dismiss">
         <X className="h-4 w-4" />
       </button>
     </div>

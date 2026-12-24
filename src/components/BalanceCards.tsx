@@ -1,4 +1,5 @@
 import { Home, Palmtree, Sun, Wallet } from 'lucide-react';
+import { CountUp } from '@/components/motion';
 import { days } from '@/lib/format';
 import { EL_CAP, type LeaveOverview } from '@/lib/types';
 
@@ -34,28 +35,23 @@ export function BalanceCards({ row }: { row: LeaveOverview }) {
   ];
 
   return (
-    <div className={`grid gap-3 sm:grid-cols-2 ${cards.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
-      {cards.map((c) => {
+    <div className={`grid grid-cols-1 overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 ${cards.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`} style={{ gap: 1 }}>
+      {cards.map((c, i) => {
         const owed = c.key === 'wfh' && c.value < 0;
-        const Icon = c.icon;
         return (
-          <div key={c.key} className="relative overflow-hidden rounded-xl border border-line bg-white px-5 py-4 shadow-xs">
-            <div aria-hidden className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${c.tone.edge} to-transparent`} />
-            <div className="flex items-center justify-between">
-              <p className="text-[13px] font-medium text-ink-600">{c.label}</p>
-              <span className={`grid h-7 w-7 place-items-center rounded-lg ring-1 ${c.tone.chip}`}><Icon className="h-3.5 w-3.5" /></span>
-            </div>
+          <div key={c.key} className="bg-white px-5 py-4">
+            <p className="text-xs text-ink-500">{c.label}</p>
             <p className="mt-1.5 flex items-baseline gap-1.5">
-              <span className={`text-[28px] font-semibold leading-none tabular-nums ${owed ? 'text-red-600' : 'text-ink'}`}>{days(c.value)}</span>
-              <span className="text-sm text-ink-500">{c.unit ?? (owed ? 'days owed' : 'days left')}</span>
+              <span className={`num text-2xl font-semibold leading-none ${owed ? 'text-red-600' : 'text-ink'}`}><CountUp value={days(c.value)} delay={300 + i * 80} /></span>
+              <span className="text-[13px] text-ink-500">{c.unit ?? (owed ? 'days owed' : 'days left')}</span>
             </p>
             {c.progress !== null && (
-              <div className="mt-3 h-1 overflow-hidden rounded-full bg-zinc-100" aria-hidden>
-                <div className={`h-full rounded-full ${owed ? 'bg-red-400' : c.tone.bar}`} style={{ width: `${owed ? 100 : Math.max(0, c.progress)}%` }} />
+              <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#EFEDEA]" aria-hidden>
+                <div className={`sweep h-full rounded-full ${owed ? 'bg-red-400' : 'bg-ink-700'}`} style={{ width: `${owed ? 100 : Math.max(0, c.progress)}%` }} />
               </div>
             )}
             <p className="mt-2.5 text-xs text-ink-500">{owed ? 'Shortfall is taken off next month’s WFH' : c.hint}</p>
-            {c.pending > 0 && <p className="mt-1 text-xs font-medium text-amber-700">{days(c.pending)} day(s) awaiting HR approval</p>}
+            {c.pending > 0 && <p className="mt-1 text-xs font-medium text-[#854D0E]">{days(c.pending)} day(s) awaiting HR approval</p>}
           </div>
         );
       })}

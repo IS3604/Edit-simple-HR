@@ -16,10 +16,10 @@ export function DecideForm({ id, disabledReason }: { id: string; disabledReason?
   const [state, action, pending] = useActionState(decideRequest, undefined);
   const [rejecting, setRejecting] = useState(false);
   const noteRef = useRef<HTMLInputElement>(null);
-  useActionToast(state);
+  useActionToast(state, { refresh: true });
   useEffect(() => { if (rejecting) noteRef.current?.focus(); }, [rejecting]);
 
-  if (disabledReason) return <span className="text-xs text-ink-400">{disabledReason}</span>;
+  if (disabledReason) return <span className="text-xs text-ink-500">{disabledReason}</span>;
   if (state?.success) return <Badge tone={state.success === 'Approved' ? 'success' : 'danger'}>{state.success}</Badge>;
 
   if (rejecting) {

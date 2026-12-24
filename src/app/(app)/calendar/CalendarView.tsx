@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Words } from '@/components/motion';
 import { useMemo, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Home, PartyPopper, Plane, Sun, Users } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
@@ -60,14 +61,12 @@ export function CalendarView({
   return (
     <>
       {/* Header */}
-      <section className="relative mb-6 overflow-hidden rounded-xl border border-line bg-white">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-orange-300 to-amber-200" />
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-sky-100/70 blur-3xl" />
-        <div className="relative flex flex-wrap items-end justify-between gap-4 p-6 sm:p-8">
+      <section className="mb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[13px] text-ink-500">Team calendar</p>
-            <h1 className="mt-1 font-display text-[34px] font-medium leading-tight text-ink sm:text-[40px]">{title}</h1>
-            <p className="mt-2 text-[15px] text-ink-600">
+            <h1 className="mt-1 text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink"><Words text={title} /></h1>
+            <p className="mt-1 text-[13px] text-ink-500">
               {staff ? 'Approved leave and WFH across the team.' : 'Who’s away or working from home — plan around your team.'}
             </p>
           </div>
@@ -85,7 +84,7 @@ export function CalendarView({
             { icon: busiest ? CalendarDays : PartyPopper, label: busiest ? 'Busiest day' : 'Holidays', value: busiest ? `${busiest.d.slice(8)} ${parse(busiest.d).toLocaleString('en-IN', { month: 'short', timeZone: 'UTC' })} · ${busiest.n}` : String(monthHolidays.length) },
           ].map((s, i) => (
             <div key={s.label} className={`flex items-center gap-3 px-5 py-3.5 ${i % 2 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line sm:border-t-0' : ''} ${i ? 'sm:border-l' : ''}`}>
-              <s.icon className="h-4 w-4 text-ink-400" aria-hidden />
+              <s.icon className="h-4 w-4 text-ink-500" aria-hidden />
               <div>
                 <p className="text-xs text-ink-500">{s.label}</p>
                 <p className="text-[17px] font-semibold tabular-nums text-ink">{s.value}</p>
@@ -100,7 +99,7 @@ export function CalendarView({
         <div className="overflow-hidden rounded-xl border border-line bg-white">
           <div className="grid grid-cols-7 border-b border-line bg-zinc-50">
             {WEEKDAYS.map((w, i) => (
-              <div key={w} className={`px-2 py-2 text-center text-xs font-medium sm:text-left sm:px-3 ${i >= 5 ? 'text-ink-400' : 'text-ink-500'}`}>{w}</div>
+              <div key={w} className={`px-2 py-2 text-center text-xs font-medium sm:text-left sm:px-3 ${i >= 5 ? 'text-ink-500' : 'text-ink-500'}`}>{w}</div>
             ))}
           </div>
           <div className="grid grid-cols-7">
@@ -122,12 +121,12 @@ export function CalendarView({
                   aria-label={`${date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}: ${holiday ?? (off ? 'weekend' : `${away.length} away, ${wfh.length} WFH`)}`}
                   className={`group relative flex min-h-[64px] flex-col border-line p-1.5 text-left transition-colors sm:min-h-[112px] sm:p-2.5
                     ${idx % 7 !== 6 ? 'border-r' : ''} ${idx < days.length - 7 ? 'border-b' : ''}
-                    ${holiday ? 'bg-amber-50/70' : off ? 'bg-[repeating-linear-gradient(135deg,#fafafa_0,#fafafa_6px,#f4f4f5_6px,#f4f4f5_7px)]' : 'bg-white hover:bg-zinc-50'}
-                    ${!inMonth(d) ? 'opacity-45' : ''}
+                    ${holiday ? 'bg-amber-50' : off ? 'bg-[repeating-linear-gradient(135deg,#fafafa_0,#fafafa_6px,#f4f4f5_6px,#f4f4f5_7px)]' : 'bg-white hover:bg-zinc-50'}
+                    ${!inMonth(d) ? 'text-ink-500 [&_*]:!text-ink-500' : ''}
                     ${isSel ? 'z-10 outline outline-2 -outline-offset-2 outline-ink' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs tabular-nums ${isToday ? 'bg-brand font-semibold text-white' : 'font-medium text-ink'}`}>{date.getUTCDate()}</span>
+                    <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs tabular-nums ${isToday ? 'bg-brand-600 font-semibold text-white' : 'font-medium text-ink'}`}>{date.getUTCDate()}</span>
                     {!off && away.length > 0 && (
                       <span className="hidden rounded bg-brand-50 px-1 text-2xs font-semibold text-brand-700 sm:inline" title={`${away.length} away`}>{away.length}</span>
                     )}
@@ -161,7 +160,7 @@ export function CalendarView({
               <span key={k} className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${KIND[k].dot}`} />{KIND[k].label}</span>
             ))}
             <span className="inline-flex items-center gap-1.5"><PartyPopper className="h-3 w-3 text-amber-700" />Holiday</span>
-            <span className="inline-flex items-center gap-1.5"><span className="text-ink-400">½</span>Half day (faded)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="text-ink-500">½</span>Half day (faded)</span>
           </div>
         </div>
 
@@ -169,12 +168,12 @@ export function CalendarView({
         <aside className="rounded-xl border border-line bg-white lg:sticky lg:top-6">
           <div className="border-b border-line px-5 py-4">
             <p className="text-xs text-ink-500">{selected === today ? 'Today' : selDate.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' })}</p>
-            <p className="font-display text-2xl font-medium text-ink">{selDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}</p>
+            <p className="text-lg font-semibold text-ink">{selDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}</p>
           </div>
           {holidays[selected] ? (
             <div className="flex items-center gap-3 px-5 py-6 text-sm text-amber-900"><PartyPopper className="h-5 w-5 text-amber-600" /> {holidays[selected]} — office closed.</div>
           ) : weekend.includes(selDate.getUTCDay()) ? (
-            <div className="flex items-center gap-3 px-5 py-6 text-sm text-ink-500"><Sun className="h-5 w-5 text-ink-400" /> Weekend.</div>
+            <div className="flex items-center gap-3 px-5 py-6 text-sm text-ink-500"><Sun className="h-5 w-5 text-ink-500" /> Weekend.</div>
           ) : sel.length === 0 ? (
             <div className="px-5 py-6 text-sm text-ink-500">Everyone’s in. 🎉</div>
           ) : (

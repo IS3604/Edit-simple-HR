@@ -94,7 +94,7 @@ function LoginSetup() {
       <div className="grid gap-2 sm:grid-cols-2">
         {([['invite', 'Email an invite', 'They get a link and choose their own password.'], ['password', 'Set a temporary password', 'You share it with them yourself.']] as const).map(([v, t, d]) => (
           <label key={v} className={`flex cursor-pointer gap-2.5 rounded-lg border bg-white p-3 text-[13px] ${mode === v ? 'border-brand-300 ring-2 ring-brand/10' : 'border-line'}`}>
-            <input type="radio" name="login" value={v} checked={mode === v} onChange={() => setMode(v)} className="mt-0.5 accent-[#E8622F]" />
+            <input type="radio" name="login" value={v} checked={mode === v} onChange={() => setMode(v)} className="mt-0.5 accent-[#EE6A3F]" />
             <span><span className="block font-medium text-ink">{t}</span><span className="text-ink-500">{d}</span></span>
           </label>
         ))}

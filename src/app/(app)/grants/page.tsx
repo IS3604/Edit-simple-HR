@@ -63,7 +63,7 @@ export default async function GrantsPage() {
                     <Tr key={g.id} className={g.revoked_at ? 'opacity-60' : ''}>
                       <Td>{g.employee ? <PersonCell name={g.employee.full_name} sub={formatDate(g.granted_on)} href={`/employees/${g.employee.id}`} /> : '—'}</Td>
                       <Td className="whitespace-nowrap">
-                        <span className={`font-medium tabular-nums ${g.revoked_at ? 'text-ink-400 line-through' : Number(g.days) < 0 ? 'text-red-700' : 'text-emerald-700'}`}>
+                        <span className={`font-medium tabular-nums ${g.revoked_at ? 'text-ink-500 line-through' : Number(g.days) < 0 ? 'text-red-700' : 'text-emerald-700'}`}>
                           {Number(g.days) < 0 ? '−' : '+'}{days(Math.abs(Number(g.days)))} {LEAVE_SHORT[g.leave_type]}
                         </span>
                         {g.revoked_at && <span className="ml-2"><Badge tone="muted">Revoked</Badge></span>}
@@ -73,11 +73,11 @@ export default async function GrantsPage() {
                             {Number(g.revoke_owed) > 0 && <> · {days(g.revoke_owed ?? 0)} used</>}
                           </span>
                         )}
-                        {!g.revoked_at && g.updated_at && <span className="block text-xs text-ink-400">edited</span>}
+                        {!g.revoked_at && g.updated_at && <span className="block text-xs text-ink-500">edited</span>}
                       </Td>
                       <Td className="text-ink-600">
                         {g.reason}
-                        <span className="block text-xs text-ink-400">by {g.granter?.full_name || g.granter?.email || '—'}</span>
+                        <span className="block text-xs text-ink-500">by {g.granter?.full_name || g.granter?.email || '—'}</span>
                       </Td>
                       <Td align="right">
                         {!g.revoked_at && g.employee && (

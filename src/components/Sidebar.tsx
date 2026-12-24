@@ -34,7 +34,7 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
     <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-2" aria-label="Main">
       {groups.map((g, gi) => (
         <div key={gi}>
-          {g.label && <p className="mb-1.5 px-3 text-2xs font-semibold uppercase tracking-[0.08em] text-ink-400">{g.label}</p>}
+          {g.label && <p className="mb-1.5 px-3 text-2xs font-medium uppercase tracking-[0.06em] text-ink-500">{g.label}</p>}
           <ul className="space-y-0.5">
             {g.items.map((item) => {
               const Icon = ICONS[item.icon];
@@ -46,14 +46,15 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
                     prefetch
                     aria-current={active ? 'page' : undefined}
                     className={`group relative flex h-9 items-center gap-2.5 rounded-md px-3 text-sm transition-colors ${
-                      active ? 'bg-white font-medium text-ink shadow-xs ring-1 ring-line' : 'text-ink-600 hover:bg-[#F1ECE6] hover:text-ink'
+                      active ? 'bg-[#F2F0EE] font-medium text-ink' : 'text-ink-600 hover:bg-[#F7F6F5] hover:text-ink'
                     }`}
                   >
-                    {active && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r bg-brand" aria-hidden />}
-                    <Icon className={`h-4 w-4 ${active ? 'text-brand' : 'text-ink-400 group-hover:text-ink-600'}`} strokeWidth={1.75} aria-hidden />
+                    <Icon className={`h-4 w-4 ${active ? 'text-ink' : 'text-ink-500 group-hover:text-ink-600'}`} strokeWidth={1.75} aria-hidden />
                     <span className="flex-1">{item.label}</span>
                     {item.href === '/requests' && pendingCount > 0 && (
-                      <span className="rounded-full bg-brand px-1.5 text-2xs font-semibold leading-[18px] text-white">{pendingCount}</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700">
+                        <span className="ping h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />{pendingCount}
+                      </span>
                     )}
                   </Link>
                 </li>
@@ -67,16 +68,16 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
 
   const userBlock = (
     <div className="border-t border-line p-3">
-      <Link href="/account" className={`flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-[#F1ECE6] ${isActive('/account') ? 'bg-white shadow-xs ring-1 ring-line' : ''}`}>
+      <Link href="/account" className={`flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-[#F2F0EE] ${isActive('/account') ? 'bg-[#F2F0EE]' : ''}`}>
         <Avatar name={user.name} size="sm" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[13px] font-medium text-ink">{user.name}</p>
           <p className="truncate text-2xs text-ink-500">{ROLE_LABEL[user.role]}</p>
         </div>
-        <Settings2 className="h-4 w-4 text-ink-400" aria-label="Account settings" />
+        <Settings2 className="h-4 w-4 text-ink-500" aria-label="Account settings" />
       </Link>
       <form action={signOut}>
-        <button type="submit" className="mt-1 flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-ink-500 transition-colors hover:bg-[#F1ECE6] hover:text-ink">
+        <button type="submit" className="mt-1 flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-ink-500 transition-colors hover:bg-[#F2F0EE] hover:text-ink">
           <LogOut className="h-4 w-4" aria-hidden /> Sign out
         </button>
       </form>
@@ -85,8 +86,9 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
 
   const brand = (
     <Link href="/" className="flex h-16 items-center px-5" aria-label="EditSimple HR — home">
-      <Image src="/logo.png" alt="EditSimple" width={72} height={43} priority className="h-auto w-[72px]" />
-      <span className="ml-3 mt-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-brand-700 ring-1 ring-brand-100">HR</span>
+      <Image src="/logo.png" alt="EditSimple" width={66} height={40} priority className="h-auto w-[66px]" />
+      <span aria-hidden className="mx-3 h-6 w-px bg-line" />
+      <span className="text-[13px] font-medium leading-tight text-ink-600">HR Portal</span>
     </Link>
   );
 
@@ -95,7 +97,7 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-sidebar/95 px-4 backdrop-blur lg:hidden">
         <Image src="/logo.png" alt="EditSimple" width={60} height={36} className="h-auto w-[60px]" />
-        <button type="button" onClick={() => setOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg text-ink-600 hover:bg-[#F1ECE6]" aria-label="Open menu">
+        <button type="button" onClick={() => setOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg text-ink-600 hover:bg-[#F2F0EE]" aria-label="Open menu">
           <Menu className="h-5 w-5" />
         </button>
       </header>
@@ -107,7 +109,7 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
           <aside className="absolute inset-y-0 left-0 flex w-72 animate-pop-in flex-col bg-sidebar shadow-pop">
             <div className="flex items-center justify-between pr-3">
               {brand}
-              <button type="button" onClick={() => setOpen(false)} className="grid h-9 w-9 place-items-center rounded-lg text-ink-500 hover:bg-[#F1ECE6]" aria-label="Close menu">
+              <button type="button" onClick={() => setOpen(false)} className="grid h-9 w-9 place-items-center rounded-lg text-ink-500 hover:bg-[#F2F0EE]" aria-label="Close menu">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -118,8 +120,7 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
       )}
 
       {/* Desktop */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-sidebar lg:flex">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(120%_80%_at_0%_0%,rgba(232,98,47,0.10),transparent_70%)]" />
+      <aside aria-label="Sidebar" className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-sidebar lg:flex">
         {brand}
         {nav}
         {userBlock}

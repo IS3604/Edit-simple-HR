@@ -1,3 +1,5 @@
+import { Words } from '@/components/motion';
+
 export function PageHeader({
   title,
   description,
@@ -10,9 +12,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <span aria-hidden className="mb-3 block h-1 w-8 rounded-full bg-gradient-to-r from-brand to-amber-300" />
-        <h1 className="font-display text-[28px] font-medium leading-tight tracking-[-0.01em] text-ink">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-ink-500">{description}</p>}
+        <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink"><Words text={title} /></h1>
+        {description && <p className="mt-1 max-w-2xl text-[13px] text-ink-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

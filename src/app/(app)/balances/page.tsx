@@ -18,7 +18,7 @@ function Cell({ value, sub, warn }: { value: string; sub: string; warn?: boolean
   return (
     <>
       <span className={`font-medium ${value.startsWith('-') ? 'text-red-600' : 'text-ink'}`}>{value}</span>
-      <span className={`block text-xs ${warn ? 'text-amber-700' : 'text-ink-400'}`}>{sub}</span>
+      <span className={`block text-xs ${warn ? 'text-amber-700' : 'text-ink-500'}`}>{sub}</span>
     </>
   );
 }
@@ -69,10 +69,10 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
                       <Td align="right"><Cell value={days(r.casual)} sub={`+${days(r.casual_per_month)}/mo`} /></Td>
                       <Td align="right"><Cell value={days(r.earned)} sub={atCap ? 'at cap' : `+${days(r.earned_per_month)}/mo`} warn={atCap} /></Td>
                       <Td align="right">
-                        {r.category === 'permanent_wfh' ? <span className="text-ink-400">—</span> : <Cell value={days(r.wfh)} sub={`of ${days(r.wfh_per_month)}`} />}
+                        {r.category === 'permanent_wfh' ? <span className="text-ink-500">—</span> : <Cell value={days(r.wfh)} sub={`of ${days(r.wfh_per_month)}`} />}
                       </Td>
-                      <Td align="right">{unpaid > 0 ? <Cell value={days(unpaid)} sub={`${days(r.unpaid_year)} this year`} warn /> : <span className="text-ink-400">—</span>}</Td>
-                      <Td align="right">{pending > 0 ? <Badge tone="warning">{days(pending)}</Badge> : <span className="text-ink-400">—</span>}</Td>
+                      <Td align="right">{unpaid > 0 ? <Cell value={days(unpaid)} sub={`${days(r.unpaid_year)} this year`} warn /> : <span className="text-ink-500">—</span>}</Td>
+                      <Td align="right">{pending > 0 ? <Badge tone="warning">{days(pending)}</Badge> : <span className="text-ink-500">—</span>}</Td>
                     </RowLink>
                   );
                 })}

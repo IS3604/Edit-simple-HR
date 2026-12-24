@@ -11,14 +11,14 @@ export function CancelButton({ id, approved = false }: { id: string; approved?: 
   const [state, action, pending] = useActionState(cancelRequest, undefined);
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement>(null);
-  useActionToast(state);
+  useActionToast(state, { refresh: true });
   useEffect(() => { if (state) setOpen(false); }, [state]);
 
-  if (state?.success) return <span className="text-xs text-ink-400">Cancelled</span>;
+  if (state?.success) return <span className="text-xs text-ink-500">Cancelled</span>;
   return (
     <form ref={form} action={action}>
       <input type="hidden" name="id" value={id} />
-      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(true)} className="text-ink-500 hover:text-red-600">
+      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(true)} className="whitespace-nowrap text-ink-500 hover:text-red-600">
         {approved ? 'Cancel leave' : 'Cancel'}
       </Button>
       <ConfirmDialog

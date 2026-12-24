@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, XCircle, X } from 'lucide-react';
 import type { ActionState } from '@/lib/types';
 
@@ -11,15 +12,25 @@ export function toast(message: string, type: Toast['type'] = 'success') {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { message, type } }));
 }
 
-/** Shows a toast whenever a server action returns a new state. */
-export function useActionToast(state: ActionState) {
+/**
+ * Shows a toast whenever a server action returns a new state.
+ * `refresh`: on success, reload the page's data in the background. Used by
+ * actions that skip revalidatePath so their button stops spinning as soon as
+ * the change is saved, instead of waiting for the whole page to re-render.
+ */
+export function useActionToast(state: ActionState, opts?: { refresh?: boolean }) {
   const last = useRef<ActionState>(undefined);
+  const router = useRouter();
+  const refresh = opts?.refresh ?? false;
   useEffect(() => {
     if (!state || state === last.current) return;
     last.current = state;
     if (state.error) toast(state.error, 'error');
-    else if (state.success) toast(state.success, 'success');
-  }, [state]);
+    else if (state.success) {
+      toast(state.success, 'success');
+      if (refresh) startTransition(() => router.refresh());
+    }
+  }, [state, refresh, router]);
 }
 
 export function Toaster() {
@@ -46,7 +57,7 @@ export function Toaster() {
             : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />}
           <p className="flex-1 text-ink-700">{t.message}</p>
           <button type="button" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}
-            className="text-ink-400 hover:text-ink" aria-label="Dismiss"><X className="h-4 w-4" /></button>
+            className="text-ink-500 hover:text-ink" aria-label="Dismiss"><X className="h-4 w-4" /></button>
         </div>
       ))}
     </div>

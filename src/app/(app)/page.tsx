@@ -1,16 +1,15 @@
 import { Celebrations } from '@/components/Celebrations';
 import { CancelButton } from '@/components/CancelButton';
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, ClipboardList, Users } from 'lucide-react';
+import { ArrowRight, ClipboardList, Users } from 'lucide-react';
 import { isStaff, requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { todayIST } from '@/lib/leave-utils';
 import { formatDate } from '@/lib/format';
 import { buildApplyContext, fetchApplyBasics } from '@/lib/apply-context';
-import { LEAVE_SHORT, REQUEST_COLUMNS, type HrOverview, type LeaveOverview, type LeaveRequest, type LeaveTxn } from '@/lib/types';
+import { REQUEST_COLUMNS, type HrOverview, type LeaveOverview, type LeaveRequest, type LeaveTxn } from '@/lib/types';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { StatGroup } from '@/components/ui/StatGroup';
 import { PersonCell } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -18,12 +17,15 @@ import { BalanceCards } from '@/components/BalanceCards';
 import { RequestsTable } from '@/components/RequestsTable';
 import { ActivityList } from '@/components/ActivityList';
 import { WeekStrip, type DayPlan } from '@/components/WeekStrip';
-import { TeamWeekStrip, type TeamDay } from '@/components/TeamWeekStrip';
+import type { TeamDay } from '@/components/TeamWeekStrip';
+import { AvailabilityChart } from '@/components/AvailabilityChart';
+import { Table, TableScroll, Td, Th, Tr } from '@/components/ui/Table';
+import { CountUp } from '@/components/motion';
 import { PushPrompt } from '@/components/PushPrompt';
 import { DecideForm } from './requests/DecideForm';
 import { EmployeeHero, StaffHero } from '@/components/DashboardHero';
 
-export const metadata = { title: 'Overview' };
+export const metadata = { title: 'Dashboard' };
 
 const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -100,70 +102,122 @@ async function StaffDashboard({ firstName, myEmployeeId, isSuper }: { firstName:
 
       {isSuper && <PushPrompt />}
 
-      <section className="mb-6">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[13px] font-medium text-ink-500">Team availability · next 7 days</h2>
-          <Link href="/calendar" className="text-[13px] font-medium text-brand-700 hover:underline">Calendar</Link>
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
+          <Card className="overflow-hidden">
+            <CardHeader
+              title="Needs a decision"
+              description={totalPending ? `${totalPending} request${totalPending === 1 ? '' : 's'} · extra WFH or unpaid leave` : 'Leave within balance is approved automatically'}
+              action={<Link href="/requests" className="more">All requests <ArrowRight className="h-3.5 w-3.5" /></Link>}
+            />
+            {pending.length === 0 ? (
+              <EmptyState icon={ClipboardList} title="Nothing to decide" description="You’re all caught up." />
+            ) : (
+              <ul className="stagger divide-y divide-line">
+                {pending.map((r) => (
+                  <li key={r.id} className="px-5 py-3.5 transition-colors hover:bg-[#FAF9F8]">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <PersonCell name={r.employee?.full_name ?? '—'} href={r.employee ? `/employees/${r.employee.id}` : undefined}
+                        sub={`${typeLabel(r.leave_type)} · ${range(r)} · ${Number(r.days)} day${Number(r.days) === 1 ? '' : 's'}`} />
+                      {isSuper
+                        ? <DecideForm id={r.id} disabledReason={myEmployeeId && r.employee_id === myEmployeeId ? 'Needs another approver' : undefined} />
+                        : <span className="text-xs text-ink-500">Awaiting Superadmin</span>}
+                    </div>
+                    {r.reason && <p className="mt-2 pl-[42px] text-[13px] text-ink-600">“{r.reason}”</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card className="overflow-hidden">
+            <CardHeader title="Team availability" description="Next 7 days · approved leave and WFH"
+              action={<Link href="/calendar" className="more">Calendar <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            <div className="p-5">
+              <AvailabilityChart days={teamWeek} today={today} headcount={Math.max(0, total - (hr?.permanent_wfh ?? 0))} />
+            </div>
+          </Card>
+
+          <Card className="overflow-hidden">
+            <CardHeader title="Coming up" description="Approved leave and WFH starting in the next 7 days" />
+            {later.length === 0 ? (
+              <p className="px-5 py-4 text-sm text-ink-500">Nothing booked for the coming week.</p>
+            ) : (
+              <TableScroll>
+                <Table minWidth={520}>
+                  <thead><tr><Th>Employee</Th><Th>Type</Th><Th>Dates</Th><Th align="right">Days</Th></tr></thead>
+                  <tbody>
+                    {later.map((r) => (
+                      <Tr key={r.id}>
+                        <Td><PersonCell name={r.employee?.full_name ?? '—'} href={r.employee ? `/employees/${r.employee.id}` : undefined} /></Td>
+                        <Td><Badge tone={r.leave_type === 'wfh' ? 'neutral' : r.leave_type === 'unpaid' ? 'danger' : r.leave_type === 'casual' ? 'brand' : 'info'}>{typeLabel(r.leave_type)}</Badge></Td>
+                        <Td className="text-ink-600">{range(r)}</Td>
+                        <Td align="right">{Number(r.days)}</Td>
+                      </Tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </TableScroll>
+            )}
+          </Card>
         </div>
-        <TeamWeekStrip days={teamWeek} today={today} headcount={Math.max(0, total - (hr?.permanent_wfh ?? 0))} />
-      </section>
 
-      <StatGroup title="Headcount" stats={[
-        { label: 'Active employees', value: total, href: '/employees' },
-        { label: 'Office / Hybrid', value: hr?.office ?? 0, href: '/employees?category=office' },
-        { label: 'Permanent WFH', value: hr?.permanent_wfh ?? 0, href: '/employees?category=permanent_wfh' },
-        { label: 'Unpaid days this month', value: Number(hr?.unpaid_month ?? 0), href: '/requests?status=approved&kind=unpaid' },
-      ]} />
-
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-5">
-        <Card className="overflow-hidden lg:col-span-3">
-          <CardHeader
-            title="Needs a decision"
-            description={totalPending ? `${totalPending} request${totalPending === 1 ? '' : 's'} · extra WFH or unpaid leave` : undefined}
-            action={totalPending > pending.length ? <Link href="/requests" className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-700 hover:underline">All requests <ArrowRight className="h-3.5 w-3.5" /></Link> : undefined}
-          />
-          {pending.length === 0 ? (
-            <EmptyState icon={ClipboardList} title="Nothing to decide" description="Leave within balance is approved automatically." />
-          ) : (
-            <ul className="divide-y divide-line">
-              {pending.map((r) => (
-                <li key={r.id} className="px-5 py-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 space-y-6 lg:col-span-4">
+          <Card className="overflow-hidden">
+            <CardHeader title="Out today" description={outToday.length ? `${outToday.length} ${outToday.length === 1 ? 'person' : 'people'}` : undefined} />
+            {outToday.length === 0 ? (
+              <p className="px-5 py-4 text-sm text-ink-500">Everyone is in today.</p>
+            ) : (
+              <ul className="stagger divide-y divide-line">
+                {outToday.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
                     <PersonCell name={r.employee?.full_name ?? '—'} href={r.employee ? `/employees/${r.employee.id}` : undefined}
-                      sub={`${typeLabel(r.leave_type)} · ${range(r)} · ${Number(r.days)} day${Number(r.days) === 1 ? '' : 's'}`} />
-                    {isSuper
-                      ? <DecideForm id={r.id} disabledReason={myEmployeeId && r.employee_id === myEmployeeId ? 'Needs another approver' : undefined} />
-                      : <span className="text-xs text-ink-400">Awaiting Superadmin</span>}
-                  </div>
-                  {r.reason && <p className="mt-2 border-l-2 border-line pl-3 text-[13px] text-ink-600">{r.reason}</p>}
+                      sub={r.end_date > today ? `Back ${formatDate(addDays(r.end_date, 1))}` : r.half_day ? `${r.half_day_session === 'first' ? 'First' : 'Second'} half` : 'Today'} />
+                    <span className="inline-flex items-center gap-1.5 text-xs text-ink-600">
+                      <span className={`dot ${r.leave_type === 'wfh' ? 'bg-ink-300' : 'bg-brand'}`} />{typeLabel(r.leave_type)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card className="overflow-hidden">
+            <CardHeader title="Team at a glance" action={<Link href="/employees" className="more">Employees <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            <ul className="divide-y divide-line text-sm">
+              {[
+                ['Active employees', total, '/employees'],
+                ['Office / Hybrid', hr?.office ?? 0, '/employees?category=office'],
+                ['Permanent WFH', hr?.permanent_wfh ?? 0, '/employees?category=permanent_wfh'],
+                ['Unpaid days this month', Number(hr?.unpaid_month ?? 0), '/requests?status=approved&kind=unpaid'],
+              ].map(([label, value, href]) => (
+                <li key={label as string}>
+                  <Link href={href as string} className="flex items-center justify-between px-5 py-2.5 transition-colors hover:bg-[#FAF9F8]">
+                    <span className="text-ink-600">{label}</span>
+                    <span className="num font-semibold text-ink"><CountUp value={value as number} /></span>
+                  </Link>
                 </li>
               ))}
             </ul>
-          )}
-        </Card>
+          </Card>
 
-        <div className="space-y-6 lg:col-span-2">
-        <Card className="overflow-hidden">
-          <CardHeader title="Who’s out" action={<Link href="/calendar" className="text-[13px] font-medium text-brand-700 hover:underline">Calendar</Link>} />
-          {[{ title: 'Today', rows: outToday }, { title: 'Next 7 days', rows: later }].map((b) => (
-            <div key={b.title} className="border-b border-line last:border-b-0">
-              <p className="bg-zinc-50 px-5 py-1.5 text-xs font-medium text-ink-500">{b.title} · {b.rows.length}</p>
-              {b.rows.length === 0 ? (
-                <p className="px-5 py-3 text-sm text-ink-400">Nobody.</p>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {b.rows.map((r) => (
-                    <li key={r.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                      <PersonCell name={r.employee?.full_name ?? '—'} href={r.employee ? `/employees/${r.employee.id}` : undefined} sub={range(r)} />
-                      <Badge tone={r.leave_type === 'wfh' ? 'neutral' : r.leave_type === 'casual' ? 'brand' : r.leave_type === 'unpaid' ? 'danger' : 'info'}>{LEAVE_SHORT[r.leave_type]}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </Card>
-        <Celebrations today={today} linkPeople />
+          <Celebrations today={today} linkPeople />
+
+          <Card className="overflow-hidden">
+            <CardHeader title="Holidays" action={<Link href="/holidays" className="more">All <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            {holidays.length === 0 ? (
+              <p className="px-5 py-4 text-sm text-ink-500">No upcoming holidays.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {holidays.slice(0, 3).map((h) => (
+                  <li key={h.holiday_date} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
+                    <span className="text-ink">{h.name}</span>
+                    <span className="text-xs text-ink-500">{formatDate(h.holiday_date)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
         </div>
       </div>
     </>
@@ -242,46 +296,47 @@ async function EmployeeDashboard({ firstName, employeeId, active }: { firstName:
 
       <PushPrompt compact />
 
-      <section className="mb-6">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[13px] font-medium text-ink-500">Your next 7 days</h2>
-          <Link href="/leave" className="text-[13px] font-medium text-brand-700 hover:underline">My leave</Link>
-        </div>
-        <WeekStrip days={week} today={today} />
-      </section>
+      {overview && <div className="mb-6"><BalanceCards row={overview} /></div>}
 
-      {overview && <BalanceCards row={overview} />}
-
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
-        <Card className="overflow-hidden lg:col-span-2">
-          <CardHeader title="Pending & upcoming" action={<Link href="/leave" className="text-[13px] font-medium text-brand-700 hover:underline">All requests</Link>} />
-          <RequestsTable rows={upcoming} empty="Nothing planned yet" emptyDescription="When you book time off it’ll show up here."
-            action={(r) =>
-              r.status === 'pending' ? <CancelButton id={r.id} />
-              : r.status === 'approved' && (r.start_date > today || (r.leave_type === 'wfh' && r.start_date === today)) ? <CancelButton id={r.id} approved />
-              : null} />
-        </Card>
-        <div className="space-y-6">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <Card className="overflow-hidden">
-            <CardHeader title="Team today" action={<Link href="/calendar" className="text-[13px] font-medium text-brand-700 hover:underline">Calendar</Link>} />
+            <CardHeader title="Your week" description="Office, WFH, leave and holidays for the next 7 days"
+              action={<Link href="/leave" className="more">My leave <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            <div className="p-4 sm:p-5"><WeekStrip days={week} today={today} /></div>
+          </Card>
+          <Card className="overflow-hidden">
+            <CardHeader title="Pending & upcoming" action={<Link href="/leave" className="more">All requests <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+            <RequestsTable rows={upcoming} empty="Nothing planned yet" emptyDescription="When you book time off it’ll show up here."
+              action={(r) =>
+                r.status === 'pending' ? <CancelButton id={r.id} />
+                : r.status === 'approved' && (r.start_date > today || (r.leave_type === 'wfh' && r.start_date === today)) ? <CancelButton id={r.id} approved />
+                : null} />
+          </Card>
+        </div>
+        <div className="min-w-0 space-y-6 lg:col-span-4">
+          <Card className="overflow-hidden">
+            <CardHeader title="Team today" action={<Link href="/calendar" className="more">Calendar <ArrowRight className="h-3.5 w-3.5" /></Link>} />
             {teamOut.length === 0 ? (
               <p className="px-5 py-4 text-sm text-ink-500">Everyone’s in today.</p>
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="stagger divide-y divide-line">
                 {teamOut.slice(0, 6).map((t) => (
                   <li key={t.full_name + t.leave_type} className="flex items-center justify-between gap-3 px-5 py-2.5">
                     <PersonCell name={t.full_name} />
-                    <Badge tone={t.leave_type === 'wfh' ? 'info' : 'brand'}>{t.leave_type === 'wfh' ? 'WFH' : 'Away'}{t.half_day ? ' ½' : ''}</Badge>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-ink-600">
+                      <span className={`dot ${t.leave_type === 'wfh' ? 'bg-ink-300' : 'bg-brand'}`} />{t.leave_type === 'wfh' ? 'WFH' : 'On leave'}{t.half_day ? ' · ½' : ''}
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
           </Card>
+          <Celebrations today={today} />
           <Card className="overflow-hidden">
             <CardHeader title="Recent activity" />
             <ActivityList rows={(txns ?? []) as LeaveTxn[]} />
           </Card>
-          <Celebrations today={today} />
         </div>
       </div>
     </>

@@ -1,5 +1,6 @@
 import 'server-only';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { logoHtml } from '@/lib/email';
 
 /**
  * Bulk / announcement email via Resend's batch API (one separate email per
@@ -101,7 +102,7 @@ export function messageLayout(opts: { heading?: string; bodyText: string; footer
   return `<!doctype html><html><body style="margin:0;background:#F5F5F4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1C1917">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border:1px solid #E7E5E4;border-radius:10px">
-    <tr><td style="padding:22px 28px;border-bottom:1px solid #F0EEEC"><span style="font-weight:800;color:#E8622F">EDIT</span><span style="font-weight:800"> SIMPLE</span></td></tr>
+    <tr><td style="padding:22px 28px;border-bottom:1px solid #F0EEEC">${logoHtml()}</td></tr>
     <tr><td style="padding:24px 28px 12px">
       ${opts.heading ? `<h1 style="margin:0 0 16px;font-size:19px;font-weight:600">${esc(opts.heading)}</h1>` : ''}
       ${textToHtml(opts.bodyText)}

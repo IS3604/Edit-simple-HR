@@ -34,6 +34,15 @@ export async function send(to: string[], subject: string, html: string): Promise
 }
 
 const appUrl = () => (process.env.APP_URL ?? '').replace(/\/$/, '');
+
+/** The real EditSimple logo (falls back to the text wordmark when no site address is known). */
+export function logoHtml(base?: string) {
+  const url = (base ?? appUrl()).replace(/\/$/, '');
+  return url
+    ? `<img src="${url}/logo.png" width="64" height="38" alt="EditSimple" style="display:inline-block;vertical-align:middle;border:0;width:64px;height:auto">`
+      + `<span style="color:#A29D99;font-size:12px;vertical-align:middle;margin-left:8px">HR</span>`
+    : `<span style="font-weight:800;color:#EE6A3F">EDIT</span><span style="font-weight:800;color:#211B17"> SIMPLE</span><span style="color:#A29D99;font-size:13px"> · HR</span>`;
+}
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 export function layout(title: string, rows: [string, string][], cta?: { label: string; path: string }, note?: string, baseUrl?: string) {
@@ -41,8 +50,7 @@ export function layout(title: string, rows: [string, string][], cta?: { label: s
   return `<!doctype html><html><body style="margin:0;background:#F7F6F4;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1C1917">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #E9E6E2;border-radius:12px">
-    <tr><td style="padding:24px 28px 8px"><span style="font-weight:800;color:#EE6A3F">EDIT</span><span style="font-weight:800"> SIMPLE</span>
-      <span style="color:#A8A29E;font-size:13px"> · HR</span></td></tr>
+    <tr><td style="padding:24px 28px 8px">${logoHtml(url)}</td></tr>
     <tr><td style="padding:8px 28px 4px;font-size:18px;font-weight:600">${esc(title)}</td></tr>
     <tr><td style="padding:12px 28px">
       <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">

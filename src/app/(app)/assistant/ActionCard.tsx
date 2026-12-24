@@ -67,8 +67,8 @@ function AddEmployeeCard({ proposal }: { proposal: Proposal }) {
 
   const input = 'input h-9 text-[13px]';
   return (
-    <div className="mt-3 animate-pop-in overflow-hidden rounded-xl border border-brand-200 bg-white shadow-card">
-      <div className="flex items-center gap-2 border-b border-line bg-gradient-to-r from-brand-50 to-white px-4 py-2.5">
+    <div className="mt-3 animate-pop-in overflow-hidden rounded-lg border border-line bg-white">
+      <div className="flex items-center gap-2 border-b border-line bg-[#FAF9F8] px-4 py-2.5">
         <UserPlus className="h-4 w-4 text-brand" />
         <p className="text-[13px] font-semibold text-ink">Add employee — review and confirm</p>
         <span className="ml-auto rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-medium text-amber-800 ring-1 ring-amber-200">Not saved yet</span>
@@ -112,11 +112,11 @@ function AddEmployeeCard({ proposal }: { proposal: Proposal }) {
         </div>
       </div>
       {error && <p className="mx-4 mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{error}</p>}
-      <div className="flex justify-end gap-2 border-t border-line bg-[#FBF9F6] px-4 py-3">
+      <div className="flex justify-end gap-2 border-t border-line bg-[#FFFFFF] px-4 py-3">
         <button type="button" onClick={() => setState('cancelled')} disabled={pending}
           className="h-9 rounded-md border border-line bg-white px-3.5 text-sm font-medium text-ink-600 hover:bg-zinc-50">Cancel</button>
         <button type="button" onClick={confirm} disabled={pending || !f.full_name || !f.email}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-medium text-white shadow-xs hover:bg-brand-600 disabled:opacity-50">
+          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-600 px-4 text-sm font-medium text-white shadow-xs hover:bg-brand-600 disabled:opacity-50">
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Confirm & add
         </button>
       </div>
@@ -195,8 +195,8 @@ function ChangeCard({ proposal }: { proposal: Proposal }) {
 
   const input = 'input h-9 text-[13px]';
   return (
-    <div className={`mt-3 animate-pop-in overflow-hidden rounded-xl border bg-white shadow-card ${m.danger ? 'border-red-200' : 'border-brand-200'}`}>
-      <div className={`flex items-center gap-2 border-b border-line px-4 py-2.5 ${m.danger ? 'bg-gradient-to-r from-red-50 to-white' : 'bg-gradient-to-r from-brand-50 to-white'}`}>
+    <div className={`mt-3 animate-pop-in overflow-hidden rounded-lg border bg-white ${m.danger ? 'border-red-200' : 'border-line'}`}>
+      <div className={`flex items-center gap-2 border-b border-line px-4 py-2.5 ${m.danger ? 'bg-red-50' : 'bg-[#FAF9F8]'}`}>
         <Icon className={`h-4 w-4 ${m.danger ? 'text-red-600' : 'text-brand'}`} />
         <p className="text-[13px] font-semibold text-ink">{m.title} — review and confirm</p>
         <span className="ml-auto rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-medium text-amber-800 ring-1 ring-amber-200">Not done yet</span>
@@ -250,7 +250,7 @@ function ChangeCard({ proposal }: { proposal: Proposal }) {
           <Row label="Employee">{String(f.employee)}</Row>
           {((f.changes as { field: string; from: string; to: string }[]) ?? []).map((c) => (
             <Row key={c.field} label={FIELD_LABEL[c.field] ?? c.field}>
-              <span className="font-normal text-ink-400 line-through">{c.field === 'category' ? (CATEGORY_LABEL[c.from as EmployeeCategory] ?? c.from) : c.from || '—'}</span>{' → '}
+              <span className="font-normal text-ink-500 line-through">{c.field === 'category' ? (CATEGORY_LABEL[c.from as EmployeeCategory] ?? c.from) : c.from || '—'}</span>{' → '}
               {c.field === 'category' ? CATEGORY_LABEL[c.to as EmployeeCategory] : c.to || '—'}
             </Row>
           ))}
@@ -272,7 +272,7 @@ function ChangeCard({ proposal }: { proposal: Proposal }) {
           <div className="max-h-52 overflow-y-auto py-1">
             {((f.rows as { employee: string; current: string; permanent_wfh: boolean }[]) ?? []).map((r) => (
               <Row key={r.employee} label={r.employee}>
-                <span className="font-normal text-ink-400">{r.current}</span>{' → '}
+                <span className="font-normal text-ink-500">{r.current}</span>{' → '}
                 {fmtDays(Number(f.casual))} / {fmtDays(Number(f.earned))} / {r.permanent_wfh ? '0 (Permanent WFH)' : fmtDays(Number(f.wfh))}
               </Row>
             ))}
@@ -287,7 +287,7 @@ function ChangeCard({ proposal }: { proposal: Proposal }) {
       </div>
 
       {error && <p className="mx-4 mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{error}</p>}
-      <div className="flex justify-end gap-2 border-t border-line bg-[#FBF9F6] px-4 py-3">
+      <div className="flex justify-end gap-2 border-t border-line bg-[#FFFFFF] px-4 py-3">
         <button type="button" onClick={() => setState('cancelled')} disabled={pending}
           className="h-9 rounded-md border border-line bg-white px-3.5 text-sm font-medium text-ink-600 hover:bg-zinc-50">Cancel</button>
         <button type="button" onClick={confirm} disabled={pending || needsReason || badDays}

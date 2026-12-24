@@ -70,7 +70,7 @@ export function Modal({
             <h2 id={titleId} className="text-base font-semibold text-ink">{title}</h2>
             {description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} className="-mr-1.5 grid h-8 w-8 place-items-center rounded-md text-ink-400 hover:bg-zinc-100 hover:text-ink" aria-label="Close">
+          <button type="button" onClick={onClose} className="-mr-1.5 grid h-8 w-8 place-items-center rounded-md text-ink-500 hover:bg-zinc-100 hover:text-ink" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>

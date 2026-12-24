@@ -11,7 +11,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
         <div className="mb-8 flex justify-center">
           <Image src="/logo.png" alt="EditSimple" width={96} height={58} priority className="h-auto w-24" />
         </div>
-        <div className="rounded-xl border border-line bg-white p-7 shadow-card">
+        <div className="rounded-lg border border-line bg-white p-7">
           <h1 className="text-lg font-semibold text-ink">Set up your HR Portal account</h1>
           <p className="mt-1 text-sm text-ink-500">Continue to choose your own password. You’ll use it with your work email to sign in.</p>
           <div className="mt-6"><ConfirmForm tokenHash={token_hash} type={type} /></div>

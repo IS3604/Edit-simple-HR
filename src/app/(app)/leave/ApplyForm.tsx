@@ -19,7 +19,7 @@ export function ApplyForm({
   options, weekendDays, holidays, today, onDone,
 }: ApplyContext & { onDone?: () => void }) {
   const [state, action, pending] = useActionState(applyLeave, undefined);
-  useActionToast(state);
+  useActionToast(state, { refresh: true });
   const [type, setType] = useState<LeaveType>(options[0]?.value ?? 'casual');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
@@ -82,7 +82,7 @@ export function ApplyForm({
             value={start} onChange={(e) => { setStart(e.target.value); if (end && e.target.value > end) setEnd(''); }} />
         </div>
         <div>
-          <label htmlFor="end_date" className="label">To <span className="font-normal text-ink-400">(same day if empty)</span></label>
+          <label htmlFor="end_date" className="label">To <span className="font-normal text-ink-500">(same day if empty)</span></label>
           <input id="end_date" name="end_date" type="date" className="input"
             min={start || (isWfh ? today : undefined)} max={isWfh ? monthEnd : undefined}
             value={end} onChange={(e) => setEnd(e.target.value)} />
@@ -106,7 +106,7 @@ export function ApplyForm({
 
       <div>
         <label htmlFor="reason" className="label">
-          Reason {needsRequest ? <span className="text-red-600">*</span> : <span className="font-normal text-ink-400">(optional)</span>}
+          Reason {needsRequest ? <span className="text-red-600">*</span> : <span className="font-normal text-ink-500">(optional)</span>}
         </label>
         <textarea id="reason" name="reason" rows={2} maxLength={500} className="input" value={reason} onChange={(e) => setReason(e.target.value)}
           required={needsRequest} placeholder={isUnpaid ? 'Why do you need unpaid leave?' : needsRequest ? 'Why do you need extra days?' : 'Add a note (optional)'} />
@@ -174,7 +174,7 @@ export function ApplyForm({
       <input type="hidden" name="raise" value={needsRequest && isWfh ? '1' : '0'} />
       <FormMessage state={state} />
       <Button type="submit" className="w-full" loading={pending} disabled={!start || count === 0 || blocked || (needsRequest && !reason.trim())}
-        variant={needsRequest ? 'secondary' : 'primary'}>
+        variant={needsRequest ? 'secondary' : 'brand'}>
         {!pending && (needsRequest ? <Send className="h-4 w-4" /> : <Zap className="h-4 w-4" />)}
         {isUnpaid ? 'Send to HR for approval' : needsRequest ? 'Raise request to HR' : 'Apply'}
       </Button>

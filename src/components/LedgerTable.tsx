@@ -23,7 +23,7 @@ export function LedgerTable({ rows }: { rows: LeaveTxn[] }) {
                   <span className="text-ink">{TXN_LABEL[t.kind]}</span>
                   {t.note && <span className="block text-xs text-ink-500">{t.note}</span>}
                 </Td>
-                <Td align="right" className={amt > 0 ? 'font-medium text-emerald-700' : amt < 0 ? 'font-medium text-red-600' : 'text-ink-400'}>
+                <Td align="right" className={amt > 0 ? 'font-medium text-emerald-700' : amt < 0 ? 'font-medium text-red-600' : 'text-ink-500'}>
                   {amt > 0 ? '+' : ''}{days(amt)}
                 </Td>
                 <Td align="right" className="text-ink-600">{days(t.balance_after)}</Td>

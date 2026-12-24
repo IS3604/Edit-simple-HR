@@ -14,7 +14,7 @@ const KIND_LABEL: Record<Kind, string> = { casual: 'CL', earned: 'EL', wfh: 'WFH
 
 export function GrantForm({ employees }: { employees: GrantEmployee[] }) {
   const [state, action, pending] = useActionState(grantSpecial, undefined);
-  useActionToast(state);
+  useActionToast(state, { refresh: true });
   const ref = useRef<HTMLFormElement>(null);
   const [direction, setDirection] = useState<'add' | 'deduct'>('add');
   const [empId, setEmpId] = useState('');

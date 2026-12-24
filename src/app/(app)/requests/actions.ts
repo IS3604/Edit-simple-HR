@@ -1,7 +1,6 @@
 'use server';
 
 import { after } from 'next/server';
-import { revalidatePath } from 'next/cache';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { friendlyDbError } from '@/lib/validation/employee';
@@ -21,6 +20,6 @@ export async function decideRequest(_prev: ActionState, fd: FormData): Promise<A
   if (error) return { error: friendlyDbError(error) };
 
   after(() => notifyRequest(id, decision === 'approve' ? 'approved' : 'rejected'));
-  for (const p of ['/', '/requests', '/balances', '/calendar']) revalidatePath(p);
+  // Page data reloads in the background from the form (useActionToast refresh).
   return { success: decision === 'approve' ? 'Approved' : 'Rejected' };
 }

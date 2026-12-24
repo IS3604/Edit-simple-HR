@@ -1,4 +1,5 @@
 'use client';
+import { Words } from '@/components/motion';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -46,7 +47,7 @@ const SUGGESTIONS = [
 
 function Avatar({ working = false }: { working?: boolean }) {
   return (
-    <span className={`relative mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand to-amber-400 text-white shadow-xs ${working ? 'ai-avatar-glow' : ''}`}>
+    <span className={`relative mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-ink text-white ${working ? 'ai-avatar-glow' : ''}`}>
       <Sparkles className={`h-3.5 w-3.5 ${working ? 'ai-spark' : ''}`} />
     </span>
   );
@@ -69,7 +70,7 @@ function SourceChips({ sources, steps }: { sources: Source[]; steps?: number }) 
             const detail = Object.entries(s.args).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}: ${v}`).join(' · ');
             return (
               <span key={i} className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-1.5 py-0.5 text-2xs text-ink-600">
-                <Database className="h-2.5 w-2.5 text-ink-400" />{s.label}{detail && <span className="text-ink-400"> · {detail}</span>}
+                <Database className="h-2.5 w-2.5 text-ink-500" />{s.label}{detail && <span className="text-ink-500"> · {detail}</span>}
               </span>
             );
           })}
@@ -84,7 +85,7 @@ function StepTicker({ step, n }: { step: string; n: number }) {
   return (
     <div className="flex items-center gap-2 py-0.5">
       <span key={step} className="ai-step-in ai-shimmer text-[13px] font-medium">{step}</span>
-      {n > 1 && <span key={`n${n}`} className="ai-step-in rounded-full bg-white px-1.5 text-2xs text-ink-400 ring-1 ring-line">step {n}</span>}
+      {n > 1 && <span key={`n${n}`} className="ai-step-in rounded-full bg-white px-1.5 text-2xs text-ink-500 ring-1 ring-line">step {n}</span>}
     </div>
   );
 }
@@ -214,15 +215,15 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
 
   const list = (
     <ul className="space-y-0.5">
-      {chats.length === 0 && <li className="px-2 py-1.5 text-xs text-ink-400">No chats yet</li>}
+      {chats.length === 0 && <li className="px-2 py-1.5 text-xs text-ink-500">No chats yet</li>}
       {chats.map((c) => (
         <li key={c.id} className="group relative">
           <Link href={`/assistant?c=${c.id}`}
-            className={`block truncate rounded-md py-1.5 pl-2.5 pr-9 text-[13px] transition-colors ${c.id === currentId ? 'bg-white font-medium text-ink shadow-xs ring-1 ring-line' : 'text-ink-600 hover:bg-[#F1ECE6]'}`}>
+            className={`block truncate rounded-md py-1.5 pl-2.5 pr-9 text-[13px] transition-colors ${c.id === currentId ? 'bg-white font-medium text-ink shadow-xs ring-1 ring-line' : 'text-ink-600 hover:bg-[#F2F0EE]'}`}>
             {c.title}
           </Link>
           <button type="button" onClick={() => setConfirm({ id: c.id, title: c.title })} aria-label={`Delete chat: ${c.title}`} title="Delete chat"
-            className="absolute right-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-400 opacity-100 transition-opacity hover:bg-red-50 hover:text-red-600 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100">
+            className="absolute right-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-500 opacity-100 transition-opacity hover:bg-red-50 hover:text-red-600 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100">
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </li>
@@ -238,17 +239,17 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
           <MessageSquarePlus className="h-4 w-4 text-brand" /> New chat
         </Link>
         <div className="mb-1.5 flex items-center justify-between px-2">
-          <p className="text-2xs font-semibold uppercase tracking-[0.08em] text-ink-400">Recent</p>
+          <p className="text-2xs font-semibold uppercase tracking-[0.08em] text-ink-500">Recent</p>
           {chats.length > 0 && (
-            <button type="button" onClick={() => setConfirm({ id: 'all', title: '' })} className="text-2xs font-medium text-ink-400 hover:text-red-600">Delete all</button>
+            <button type="button" onClick={() => setConfirm({ id: 'all', title: '' })} className="text-2xs font-medium text-ink-500 hover:text-red-600">Delete all</button>
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto pr-1">{list}</div>
       </aside>
 
       {/* Conversation */}
-      <section className="flex h-[calc(100dvh-9rem)] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card lg:h-[calc(100dvh-7.5rem)]">
-        <header className="flex items-center justify-between gap-3 border-b border-line bg-gradient-to-r from-[#FFF4EC] via-white to-[#EEF6FC] px-5 py-3.5">
+      <section className="flex h-[calc(100dvh-9rem)] min-h-[420px] flex-col overflow-hidden rounded-lg border border-line bg-white lg:h-[calc(100dvh-7.5rem)]">
+        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <div className="flex items-center gap-2.5">
             <Avatar />
             <div>
@@ -272,7 +273,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
 
         {/* Chat list (mobile) */}
         {chats.length > 0 && (
-          <details className="group border-b border-line bg-[#FBF9F6] px-4 py-2 lg:hidden">
+          <details className="group border-b border-line bg-[#FFFFFF] px-4 py-2 lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-medium text-ink-600">
               Recent chats ({chats.length}) <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
             </summary>
@@ -287,15 +288,15 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
           {setupError && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-800">{setupError}</p>}
           {messages.length === 0 && !busy ? (
             <div className="mx-auto max-w-2xl animate-pop-in pt-6 text-center">
-              <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand to-amber-400 text-white shadow-card">
+              <span className="mx-auto mb-4 grid h-10 w-10 place-items-center rounded-lg bg-ink text-white">
                 <Sparkles className="h-6 w-6" />
               </span>
-              <h2 className="font-display text-[28px] font-medium text-ink">Hi {firstName}, what do you want to know?</h2>
+              <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-ink"><Words text={`Hi ${firstName}, what do you want to know?`} /></h2>
               <p className="mt-2 text-sm text-ink-500">Ask about any employee, leave, balances, requests, grants or holidays. I look everything up — no guessing.</p>
               <div className="mt-6 grid gap-2 text-left sm:grid-cols-2">
                 {SUGGESTIONS.map((s, i) => (
                   <button key={s} type="button" onClick={() => send(s)} style={{ animationDelay: `${i * 50}ms` }}
-                    className="ai-step-in rounded-xl border border-line bg-[#FBF9F6] px-3.5 py-2.5 text-[13px] text-ink-700 transition-all hover:-translate-y-px hover:border-brand-200 hover:bg-white">
+                    className="ai-step-in rounded-xl border border-line bg-[#FFFFFF] px-3.5 py-2.5 text-[13px] text-ink-700 transition-all hover:-translate-y-px hover:border-brand-200 hover:bg-white">
                     {s}
                   </button>
                 ))}
@@ -305,12 +306,12 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
             <div className="mx-auto max-w-3xl space-y-5">
               {messages.map((m) => m.role === 'user' ? (
                 <div key={m.id} className="flex animate-pop-in justify-end">
-                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-[14px] text-white shadow-xs">{m.content}</div>
+                  <div className="max-w-[85%] whitespace-pre-wrap rounded-xl rounded-br-sm bg-ink px-4 py-2.5 text-[14px] text-white">{m.content}</div>
                 </div>
               ) : (
                 <div key={m.id} className="flex animate-pop-in gap-3">
                   <Avatar />
-                  <div className={`min-w-0 flex-1 rounded-2xl rounded-tl-md border px-4 py-3 ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-[#FBF9F6]'}`}>
+                  <div className={`min-w-0 flex-1 rounded-xl rounded-tl-sm border px-4 py-3 ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-[#FFFFFF]'}`}>
                     <div className="assistant-md text-[14px] leading-relaxed text-ink">
                       <ReactMarkdown {...mdProps}>{m.content}</ReactMarkdown>
                     </div>
@@ -329,7 +330,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
               {busy && (
                 <div className="flex animate-pop-in gap-3">
                   <Avatar working />
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-line bg-[#FBF9F6] px-4 py-3">
+                  <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm border border-line bg-[#FFFFFF] px-4 py-3">
                     {draft ? (
                       <div className="assistant-md ai-typing text-[14px] leading-relaxed text-ink">
                         <ReactMarkdown {...mdProps}>{draft}</ReactMarkdown>
@@ -357,7 +358,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t border-line bg-white p-3 sm:p-4">
-          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-line bg-[#FBF9F6] p-2 transition-shadow focus-within:border-brand-200 focus-within:ring-[3px] focus-within:ring-brand/10">
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-lg border border-line bg-[#FFFFFF] p-2 transition-shadow focus-within:border-brand-200 focus-within:ring-[3px] focus-within:ring-brand/10">
             <textarea ref={boxRef} rows={1} value={input} maxLength={4000}
               onChange={(e) => { setInput(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`; }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
@@ -370,12 +371,12 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
               </button>
             ) : (
               <button type="submit" disabled={!input.trim()} aria-label="Send"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-xs transition-all hover:bg-brand-600 active:scale-95 disabled:opacity-40">
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white shadow-xs transition-all hover:bg-brand-600 active:scale-95 disabled:opacity-40">
                 <ArrowUp className="h-4 w-4" />
               </button>
             )}
           </div>
-          <p className="mx-auto mt-1.5 max-w-3xl px-2 text-2xs text-ink-400">Press Enter to send, Shift + Enter for a new line. Answers come from your live HR data.</p>
+          <p className="mx-auto mt-1.5 max-w-3xl px-2 text-2xs text-ink-500">Press Enter to send, Shift + Enter for a new line. Answers come from your live HR data.</p>
         </form>
       </section>
 

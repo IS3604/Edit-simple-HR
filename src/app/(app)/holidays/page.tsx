@@ -51,10 +51,10 @@ export default async function HolidaysPage({ searchParams }: { searchParams: Pro
                 const d = new Date(`${h.holiday_date}T00:00:00Z`);
                 const past = h.holiday_date < todayIST();
                 return (
-                <li key={h.id} className={`flex items-center justify-between gap-4 px-5 py-3 text-sm ${past ? 'opacity-55' : ''}`}>
+                <li key={h.id} className={`flex items-center justify-between gap-4 px-5 py-3 text-sm ${past ? 'bg-[#FAF9F8]' : ''}`}>
                   <div className="flex items-center gap-3">
                     <div className="grid w-11 shrink-0 overflow-hidden rounded-lg border border-line text-center leading-none">
-                      <span className="bg-brand-50 py-0.5 text-2xs font-semibold uppercase text-brand-700">{d.toLocaleString('en-IN', { month: 'short', timeZone: 'UTC' })}</span>
+                      <span className={`py-0.5 text-2xs font-semibold uppercase ${past ? 'bg-[#EFEDEA] text-ink-600' : 'bg-brand-50 text-brand-700'}`}>{d.toLocaleString('en-IN', { month: 'short', timeZone: 'UTC' })}</span>
                       <span className="py-1.5 text-base font-semibold">{d.getUTCDate()}</span>
                     </div>
                     <div>
