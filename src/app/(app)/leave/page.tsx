@@ -5,7 +5,9 @@ import { buildApplyContext, fetchApplyBasics } from '@/lib/apply-context';
 import { REQUEST_COLUMNS, type LeaveOverview, type LeaveRequest } from '@/lib/types';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { FileDown } from 'lucide-react';
+import { todayIST } from '@/lib/leave-utils';
+import { LeaveHistoryMenu } from '@/components/LeaveHistoryMenu';
+import { historyYears, nextYearStart } from '@/lib/history-years';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BalanceCards } from '@/components/BalanceCards';
 import { RequestsTable } from '@/components/RequestsTable';
@@ -44,9 +46,7 @@ export default async function MyLeavePage() {
         title="My leave"
         description="Your balances and every request you’ve made."
         actions={<>
-          <a href="/api/leave-history" download className="inline-flex h-9 items-center gap-2 rounded-md border border-line-strong bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:bg-subtle">
-            <FileDown className="h-4 w-4" aria-hidden /> Leave history PDF
-          </a>
+          <LeaveHistoryMenu years={historyYears(emp.joining_date, todayIST(), requests.some((r) => r.end_date >= nextYearStart(todayIST()) && (r.status === 'approved' || r.status === 'pending')))} />
           <ApplyDialog ctx={ctx} disabled={emp.status !== 'active'} />
         </>}
       />

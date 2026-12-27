@@ -7,7 +7,8 @@ import { createClient } from '@/lib/supabase/server';
 import { todayIST } from '@/lib/leave-utils';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { AddHolidayForm, DeleteHolidayButton, WeekendForm } from './HolidayForms';
+import { AddHolidayForm, DeleteHolidayButton, TemplateHolidays, WeekendForm } from './HolidayForms';
+import { holidayTemplate } from '@/lib/holiday-templates';
 
 export const metadata = { title: 'Holidays' };
 
@@ -27,12 +28,13 @@ export default async function HolidaysPage({ searchParams }: { searchParams: Pro
   ]);
   const weekend = ((settings?.weekend_days as number[]) ?? [0, 6]);
   const isSuper = me.role === 'superadmin';
+  const tpl = holidayTemplate(year);
 
   return (
     <>
       <PageHeader title="Holidays" description={`Non-working days: ${weekend.map((d) => DAY_NAMES[d]).join(', ') || 'none'}, plus the holidays below.`} />
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className={`overflow-hidden ${isSuper ? 'lg:col-span-3' : 'lg:col-span-5 lg:max-w-2xl'}`}>
+        <Card className={`min-w-0 overflow-hidden ${isSuper ? 'lg:col-span-3' : 'lg:col-span-5 lg:max-w-2xl'}`}>
           <CardHeader
             title={`${year} holidays`}
             description={`${(hols ?? []).length} day${(hols ?? []).length === 1 ? '' : 's'}`}
@@ -69,7 +71,11 @@ export default async function HolidaysPage({ searchParams }: { searchParams: Pro
           )}
         </Card>
         {isSuper && (
-          <div className="space-y-6 lg:sticky lg:top-6 lg:col-span-2">
+          <div className="min-w-0 space-y-6 lg:sticky lg:top-6 lg:col-span-2">
+            <Card className="overflow-hidden">
+              <CardHeader title={`Quick add · ${year}`} description="Pick from the ready-made list" />
+              <div className="p-5"><TemplateHolidays year={year} list={tpl.list} full={tpl.full} taken={(hols ?? []).map((h) => h.holiday_date as string)} weekend={weekend} /></div>
+            </Card>
             <Card className="overflow-hidden">
               <CardHeader title="Add holiday" />
               <div className="p-5"><AddHolidayForm /></div>

@@ -18,7 +18,7 @@ export type Profile = {
 
 /** Signed-in user: profile + linked employee record (if any). */
 export type Me = Profile & {
-  employee: { id: string; status: 'active' | 'inactive'; category: 'permanent_wfh' | 'office' | 'hybrid' } | null;
+  employee: { id: string; status: 'active' | 'inactive'; category: 'permanent_wfh' | 'office' | 'hybrid'; joining_date: string } | null;
 };
 
 export type ActionState = { error?: string; success?: string } | undefined;

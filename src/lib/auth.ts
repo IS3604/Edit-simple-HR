@@ -18,7 +18,7 @@ export const getCurrentProfile = cache(async (): Promise<Me | null> => {
 
   const { data } = await supabase
     .from('profiles')
-    .select('id, email, full_name, role, is_active, employee:employees!employees_profile_id_fkey(id, status, category)')
+    .select('id, email, full_name, role, is_active, employee:employees!employees_profile_id_fkey(id, status, category, joining_date)')
     .eq('id', uid)
     .maybeSingle();
   if (!data) return null;

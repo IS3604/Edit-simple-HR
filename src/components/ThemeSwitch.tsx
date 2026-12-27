@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { THEME_KEY, isNightNow, type ThemeChoice } from '@/lib/theme';
 
-function apply(choice: ThemeChoice) {
+/** Switch theme now (with a soft colour transition) and tell other switches on the page. */
+export function applyTheme(choice: ThemeChoice) {
   const dark = choice === 'dark' || (choice === 'auto' && isNightNow());
   const root = document.documentElement;
   root.classList.add('theme-switching');
@@ -12,28 +13,34 @@ function apply(choice: ThemeChoice) {
   root.dataset.theme = choice;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0D1525' : '#FFFFFF');
   window.setTimeout(() => root.classList.remove('theme-switching'), 450);
+  try { localStorage.setItem(THEME_KEY, choice); } catch { /* storage blocked */ }
+  window.dispatchEvent(new CustomEvent('es-theme', { detail: choice }));
+}
+
+/** Current choice, kept in sync across every switch on the page. */
+export function useThemeChoice(): [ThemeChoice, (c: ThemeChoice) => void] {
+  const [choice, setChoice] = useState<ThemeChoice>('auto');
+  useEffect(() => {
+    try { setChoice((localStorage.getItem(THEME_KEY) as ThemeChoice) || 'auto'); } catch { /* storage blocked */ }
+    const on = (e: Event) => setChoice((e as CustomEvent<ThemeChoice>).detail);
+    window.addEventListener('es-theme', on);
+    return () => window.removeEventListener('es-theme', on);
+  }, []);
+  return [choice, applyTheme];
 }
 
 /** Auto / Light / Dark. Auto turns the blue night theme on at 7 pm and off at 7 am (India time). */
 export function ThemeSwitch() {
-  const [choice, setChoice] = useState<ThemeChoice>('auto');
+  const [choice, pick] = useThemeChoice();
   useEffect(() => {
-    let saved: ThemeChoice = 'auto';
-    try { saved = (localStorage.getItem(THEME_KEY) as ThemeChoice) || 'auto'; } catch { /* storage blocked */ }
-    setChoice(saved);
     // In Auto, re-check every minute so the theme changes on its own at 7 pm / 7 am.
     const t = window.setInterval(() => {
       const c = (document.documentElement.dataset.theme as ThemeChoice) || 'auto';
-      if (c === 'auto' && document.documentElement.classList.contains('dark') !== isNightNow()) apply('auto');
+      if (c === 'auto' && document.documentElement.classList.contains('dark') !== isNightNow()) applyTheme('auto');
     }, 60_000);
     return () => window.clearInterval(t);
   }, []);
 
-  const pick = (c: ThemeChoice) => {
-    setChoice(c);
-    try { localStorage.setItem(THEME_KEY, c); } catch { /* storage blocked */ }
-    apply(c);
-  };
   const opts: { v: ThemeChoice; label: string; Icon: typeof Sun }[] = [
     { v: 'auto', label: 'Auto: dark from 7 pm to 7 am', Icon: Monitor },
     { v: 'light', label: 'Light', Icon: Sun },

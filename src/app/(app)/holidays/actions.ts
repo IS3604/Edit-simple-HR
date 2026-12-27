@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import type { ActionState } from '@/lib/types';
+import { holidayTemplate } from '@/lib/holiday-templates';
 
 export async function addHoliday(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireProfile(['superadmin']);
@@ -17,6 +18,28 @@ export async function addHoliday(_prev: ActionState, fd: FormData): Promise<Acti
   if (error) return { error: error.code === '23505' ? 'A holiday already exists on that date.' : 'Could not add the holiday.' };
   revalidatePath('/holidays');
   return { success: 'Holiday added.' };
+}
+
+/** Adds the ticked holidays from the year's ready-made list; dates already taken are skipped. */
+export async function addTemplateHolidays(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireProfile(['superadmin']);
+  const year = Number(fd.get('year'));
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) return { error: 'Invalid year.' };
+  const picked = new Set(fd.getAll('date').map(String));
+  const rows = holidayTemplate(year).list.filter((h) => picked.has(h.date));
+  if (!rows.length) return { error: 'Tick at least one holiday.' };
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from('holidays').select('holiday_date')
+    .gte('holiday_date', `${year}-01-01`).lte('holiday_date', `${year}-12-31`);
+  const taken = new Set((existing ?? []).map((h) => h.holiday_date as string));
+  const fresh = rows.filter((h) => !taken.has(h.date)).map((h) => ({ holiday_date: h.date, name: h.name }));
+  if (!fresh.length) return { success: 'Those dates are already holidays.' };
+  const { error } = await supabase.from('holidays').insert(fresh);
+  if (error) return { error: 'Could not add the holidays.' };
+  revalidatePath('/holidays');
+  const skipped = rows.length - fresh.length;
+  return { success: `Added ${fresh.length} holiday${fresh.length === 1 ? '' : 's'}${skipped ? ` · ${skipped} already set` : ''}.` };
 }
 
 export async function deleteHoliday(_prev: ActionState, fd: FormData): Promise<ActionState> {

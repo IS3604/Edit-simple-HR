@@ -1,7 +1,8 @@
 'use client';
 
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { Search, Send, FlaskConical } from 'lucide-react';
+import { Search, Send, FlaskConical, LayoutTemplate, PenLine } from 'lucide-react';
+import { BLANK, EMAIL_TEMPLATES, type EmailTemplate } from '@/lib/email-templates';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { FormMessage } from '@/components/ui/FormMessage';
@@ -30,6 +31,9 @@ export function Composer({ senders, people, departments, myEmail }: {
   const [body, setBody] = useState('');
   const [count, setCount] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [tplId, setTplId] = useState<string | null>(null);
+  const [pendingTpl, setPendingTpl] = useState<EmailTemplate | null>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [, startCount] = useTransition();
 
   // Live recipient count from the server (inactive people and duplicates excluded).
@@ -44,7 +48,7 @@ export function Composer({ senders, people, departments, myEmail }: {
 
   // Clear the message after a real send.
   useEffect(() => {
-    if (state?.success && modeRef.current?.value === 'send') { setSubject(''); setBody(''); setConfirm(false); }
+    if (state?.success && modeRef.current?.value === 'send') { setSubject(''); setBody(''); setTplId(null); setConfirm(false); }
   }, [state]);
 
   const filtered = useMemo(
@@ -57,7 +61,30 @@ export function Composer({ senders, people, departments, myEmail }: {
     if (modeRef.current) modeRef.current.value = mode;
     formRef.current?.requestSubmit();
   };
-  const ready = subject.trim().length >= 2 && body.trim().length >= 2;
+  const blanks = useMemo(() => [...new Set([...`${subject}\n${body}`.matchAll(BLANK)].map((m) => m[0]))], [subject, body]);
+  const ready = subject.trim().length >= 2 && body.trim().length >= 2 && blanks.length === 0;
+
+  const applyTemplate = (t: EmailTemplate) => {
+    setSubject(t.subject); setBody(t.body); setTplId(t.id); setPendingTpl(null);
+    // Jump to the first blank so it can be typed over straight away.
+    requestAnimationFrame(() => {
+      const el = bodyRef.current; if (!el) return;
+      const i = t.body.search(BLANK);
+      if (i >= 0) { const m = t.body.slice(i).match(BLANK)![0]; el.focus(); el.setSelectionRange(i, i + m.length); }
+    });
+  };
+  const pickTemplate = (t: EmailTemplate) => {
+    const untouched = !subject.trim() && !body.trim();
+    const sameAsTpl = EMAIL_TEMPLATES.some((x) => x.subject === subject && x.body === body);
+    if (untouched || sameAsTpl) applyTemplate(t); else setPendingTpl(t);
+  };
+  const nextBlank = () => {
+    const el = bodyRef.current; if (!el) return;
+    const from = el.selectionEnd ?? 0;
+    const re = new RegExp(BLANK.source, 'g'); re.lastIndex = from;
+    const m = re.exec(body) ?? new RegExp(BLANK.source).exec(body);
+    if (m) { el.focus(); el.setSelectionRange(m.index, m.index + m[0].length); }
+  };
 
   if (!senders.length) {
     return <p className="p-5 text-sm text-ink-600">Email isn’t set up yet. Add <code>RESEND_API_KEY</code> and <code>EMAIL_FROM</code> in Vercel, then reload.</p>;
@@ -139,16 +166,34 @@ export function Composer({ senders, people, departments, myEmail }: {
       </div>
 
       <div className="space-y-4 p-5">
+        <div role="group" aria-labelledby="tpl-label">
+          <p id="tpl-label" className="label flex items-center gap-1.5"><LayoutTemplate className="h-3.5 w-3.5 text-ink-500" aria-hidden /> Start from a template</p>
+          <div className="stagger mt-1 flex flex-wrap gap-1.5">
+            {EMAIL_TEMPLATES.map((t) => (
+              <button key={t.id} type="button" onClick={() => pickTemplate(t)} aria-pressed={tplId === t.id}
+                className={`lift rounded-full border px-3 py-1 text-[13px] font-medium transition-colors ${tplId === t.id ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-line bg-white text-ink-600 hover:border-line-strong hover:text-ink'}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div>
           <label htmlFor="subject" className="label">Subject</label>
           <input id="subject" name="subject" className="input" maxLength={150} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Office closed on 25 December" />
         </div>
         <div>
           <label htmlFor="body" className="label">Message</label>
-          <textarea id="body" name="body" rows={10} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)}
+          <textarea ref={bodyRef} id="body" name="body" rows={10} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)}
             className="input min-h-[200px] py-2 leading-relaxed" placeholder={'Hi {first_name},\n\n…\n\nRegards,\nHR'} />
           <p className="mt-1.5 text-xs text-ink-500">Plain text. Leave a blank line between paragraphs. <code className="rounded bg-zinc-100 px-1">{'{first_name}'}</code> becomes each person’s first name.</p>
         </div>
+        {blanks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900" role="status">
+            <PenLine className="h-4 w-4 shrink-0" aria-hidden />
+            <span>Fill {blanks.length === 1 ? 'this blank' : `${blanks.length} blanks`} before sending: {blanks.slice(0, 4).join(', ')}{blanks.length > 4 ? '…' : ''}</span>
+            <button type="button" onClick={nextBlank} className="ml-auto font-semibold underline-offset-2 hover:underline">Next blank</button>
+          </div>
+        )}
         <FormMessage state={state} />
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" disabled={!ready || !count} onClick={() => setConfirm(true)}><Send className="h-4 w-4" /> Send…</Button>
@@ -165,6 +210,13 @@ export function Composer({ senders, people, departments, myEmail }: {
         <div className="mt-6 flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={() => setConfirm(false)}>Cancel</Button>
           <Button type="button" loading={pending} onClick={() => submit('send')} autoFocus><Send className="h-4 w-4" /> Send now</Button>
+        </div>
+      </Modal>
+      <Modal open={!!pendingTpl} onClose={() => setPendingTpl(null)} title={`Use “${pendingTpl?.label ?? ''}”?`} size="sm">
+        <p className="text-sm text-ink-600">This replaces the subject and message you’ve written.</p>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={() => setPendingTpl(null)}>Keep mine</Button>
+          <Button type="button" onClick={() => pendingTpl && applyTemplate(pendingTpl)} autoFocus>Replace</Button>
         </div>
       </Modal>
     </form>

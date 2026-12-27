@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { FileDown } from 'lucide-react';
+import { LeaveHistoryMenu } from '@/components/LeaveHistoryMenu';
+import { historyYears, nextYearStart } from '@/lib/history-years';
 import { todayIST } from '@/lib/leave-utils';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
@@ -74,10 +75,7 @@ export default async function EmployeePage({
           <Badge tone={employee.status === 'active' ? 'success' : 'muted'} dot>{employee.status === 'active' ? 'Active' : 'Inactive'}</Badge>
           <Badge>{CATEGORY_LABEL[employee.category]}</Badge>
           {role && <Badge tone="brand">{ROLE_LABEL[role]}</Badge>}
-          <a href={`/api/leave-history?employee=${employee.id}&year=${todayIST().slice(0, 4)}`} download
-            className="ml-1 inline-flex h-7 items-center gap-1.5 rounded-md border border-line-strong bg-white px-2.5 text-xs font-medium text-ink transition-colors hover:bg-subtle">
-            <FileDown className="h-3.5 w-3.5" aria-hidden /> Leave history PDF
-          </a>
+          <span className="ml-1"><LeaveHistoryMenu size="sm" employeeId={employee.id} years={historyYears(employee.joining_date, todayIST(), ((reqs ?? []) as unknown as { end_date: string; status: string }[]).some((r) => r.end_date >= nextYearStart(todayIST()) && (r.status === 'approved' || r.status === 'pending')))} /></span>
         </div>
       </div>
 

@@ -361,3 +361,34 @@ a:hover > .nav-icon { transform: translateX(1px) scale(1.08); }
   .nav-mark, .nav-icon { transition: none !important; }
   .lift:hover { transform: none; }
 }
+
+/* ---- Loading skeleton: one shared light wave, cards rise in, top progress line ---- */
+.sk { background-color: rgb(var(--c-line-soft));
+  background-image: linear-gradient(100deg, transparent 38%, color-mix(in srgb, rgb(var(--c-line-soft)), white 55%) 50%, transparent 62%);
+  background-size: 200vw 100%; background-repeat: no-repeat; background-attachment: fixed;
+  animation: sk-wave 1.7s cubic-bezier(.4,0,.2,1) infinite; }
+html.dark .sk { background-image: linear-gradient(100deg, transparent 38%, color-mix(in srgb, rgb(var(--c-line-soft)), white 9%) 50%, transparent 62%); }
+@keyframes sk-wave { from { background-position: 120vw 0; } to { background-position: -120vw 0; } }
+.sk-in { animation: fade-in .35s ease .12s both; }
+.sk-card { animation: es-reveal .6s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(.14s + var(--i, 0) * 60ms); --lift: 10px; }
+.sk-bar { transform-origin: bottom; animation: sk-breathe 1.8s ease-in-out infinite, es-bar .7s cubic-bezier(.16,1,.3,1) both;
+  animation-delay: calc(var(--i, 0) * 120ms), calc(.3s + var(--i, 0) * 50ms); }
+@keyframes sk-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.sk-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60; overflow: hidden; pointer-events: none; }
+.sk-progress::before { content: ''; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(var(--c-brand)), transparent); animation: sk-run 1.1s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes sk-run { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sk, .sk-in, .sk-card, .sk-bar, .sk-progress::before { animation: none !important; }
+  .sk-progress { display: none; }
+}
+
+/* ---- AI answer: words fade up out of a soft blur as they arrive ---- */
+.assistant-md .aw { animation: aw-in .55s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0ms); }
+@keyframes aw-in { from { opacity: 0; filter: blur(5px); } 60% { filter: blur(0); } to { opacity: 1; filter: none; } }
+/* the moment a streamed answer finishes: a brief brand-tinted edge that settles */
+.ai-land { animation: ai-land 1.1s cubic-bezier(.16,1,.3,1) both; }
+@keyframes ai-land { 0% { box-shadow: 0 0 0 1px rgb(var(--c-brand) / .45), 0 6px 24px -8px rgb(var(--c-brand) / .35); } 100% { box-shadow: 0 0 0 0 rgb(var(--c-brand) / 0), 0 0 0 0 rgb(var(--c-brand) / 0); } }
+/* tables, lists and quotes in an answer rise in block by block */
+.ai-typing > *, .ai-reveal > * { animation: es-panel .45s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .assistant-md .aw, .ai-land, .ai-typing > *, .ai-reveal > * { animation: none !important; } }

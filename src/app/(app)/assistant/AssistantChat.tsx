@@ -12,6 +12,7 @@ import type { Source } from '@/lib/assistant/agent';
 import { deleteAllChats, deleteChat } from './actions';
 import { ActionCard, type Proposal } from './ActionCard';
 import { DoneCard, ModeSwitch, type Done } from './AutoMode';
+import { rehypeWords } from './rehype-words';
 
 export type Msg = { id: string; role: 'user' | 'assistant'; content: string; sources?: Source[]; error?: boolean; steps?: number; cached?: boolean; proposals?: Proposal[]; done?: Done[] };
 type Chat = { id: string; title: string; updated_at: string };
@@ -28,6 +29,11 @@ const mdProps = {
         : <span>{children}</span>,
   },
 };
+
+/** Live answer: each arriving word fades in. */
+const mdLive = { ...mdProps, rehypePlugins: [[rehypeWords, {}]] as never };
+/** Instant / cached answer: words reveal in a quick wave. */
+const mdReveal = { ...mdProps, rehypePlugins: [[rehypeWords, { stagger: true }]] as never };
 
 /** Survives the page remount Next.js does when ?c= changes, so the chat on screen is never lost. */
 const memory = new Map<string, Msg[]>();
@@ -130,6 +136,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
   const [trail, setTrail] = useState<string[]>([]);
   const [startedAt, setStartedAt] = useState(0);
   const [draft, setDraft] = useState('');
+  const anim = useRef<{ id: string; kind: 'landed' | 'reveal' } | null>(null);
   const [currentId, setCurrentId] = useState(chatId);
   const [confirm, setConfirm] = useState<{ id: string | 'all'; title: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -178,6 +185,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
     setBusy(true); setStep('Thinking'); setStepN(0); setDraft(''); setTrail([]); setStartedAt(Date.now());
     const ctrl = new AbortController(); abortRef.current = ctrl;
     let steps = 0;
+    let streamed = false;
     const proposals: Proposal[] = [];
     const autoDone: Done[] = [];
     const fail = (message: string) => setMessages((m) => [...m, { id: `e${Date.now()}`, role: 'assistant', content: message, error: true }]);
@@ -211,13 +219,15 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
             setStep((prev) => { if (prev && prev !== 'Thinking') setTrail((t) => (t[t.length - 1] === prev ? t : [...t, prev].slice(-4))); return ev.text; });
             setStepN(steps);
           }
-          else if (ev.type === 'delta') setDraft((d) => d + ev.text);
-          else if (ev.type === 'reset') setDraft('');
+          else if (ev.type === 'delta') { streamed = true; setDraft((d) => d + ev.text); }
+          else if (ev.type === 'reset') { streamed = false; setDraft(''); }
           else if (ev.type === 'action') proposals.push(ev.proposal);
           else if (ev.type === 'action_done') autoDone.push({ proposal: ev.proposal, result: ev.result });
           else if (ev.type === 'error') fail(ev.message);
           else if (ev.type === 'done') {
-            const next: Msg[] = [...msgRef.current, { id: `a${Date.now()}`, role: 'assistant', content: ev.text, sources: ev.sources, cached: ev.cached, proposals: proposals.length ? proposals : undefined, done: autoDone.length ? autoDone : undefined }];
+            const aid = `a${Date.now()}`;
+            anim.current = { id: aid, kind: streamed ? 'landed' : 'reveal' };
+            const next: Msg[] = [...msgRef.current, { id: aid, role: 'assistant', content: ev.text, sources: ev.sources, cached: ev.cached, proposals: proposals.length ? proposals : undefined, done: autoDone.length ? autoDone : undefined }];
             msgRef.current = next; setMessages(next);
             memory.set(ev.chatId, next);
             if (ev.saveError) fail(`Answer shown, but it couldn’t be saved to this chat: ${ev.saveError}`);
@@ -343,12 +353,14 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
                 <div key={m.id} className="ai-msg-in flex justify-end">
                   <div className="max-w-[85%] whitespace-pre-wrap rounded-xl rounded-br-sm bg-ink px-4 py-2.5 text-[14px] text-white">{m.content}</div>
                 </div>
-              ) : (
-                <div key={m.id} className="ai-msg-in flex gap-3">
+              ) : (() => {
+                const a = anim.current?.id === m.id ? anim.current.kind : null;
+                return (
+                <div key={m.id} className={`${a === 'landed' ? '' : 'ai-msg-in'} flex gap-3`}>
                   <Avatar />
-                  <div className={`min-w-0 flex-1 rounded-xl rounded-tl-sm border px-4 py-3 ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-white'}`}>
-                    <div className="assistant-md text-[14px] leading-relaxed text-ink">
-                      <ReactMarkdown {...mdProps}>{m.content}</ReactMarkdown>
+                  <div className={`min-w-0 flex-1 rounded-xl rounded-tl-sm border px-4 py-3 ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-white'} ${a === 'landed' ? 'ai-land' : ''}`}>
+                    <div className={`assistant-md text-[14px] leading-relaxed text-ink ${a === 'reveal' ? 'ai-reveal' : ''}`}>
+                      <ReactMarkdown {...(a === 'reveal' ? mdReveal : mdProps)}>{m.content}</ReactMarkdown>
                     </div>
                     {m.done?.map((d, i) => <DoneCard key={`d${i}`} done={d} />)}
                     {m.proposals?.map((p, i) => <ActionCard key={i} proposal={p} />)}
@@ -360,7 +372,8 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })())}
 
               {busy && (
                 <div className="ai-msg-in flex gap-3">
@@ -368,7 +381,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
                   <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm border border-line bg-white px-4 py-3">
                     {draft ? (
                       <div className="assistant-md ai-typing text-[14px] leading-relaxed text-ink">
-                        <ReactMarkdown {...mdProps}>{draft}</ReactMarkdown>
+                        <ReactMarkdown {...mdLive}>{draft}</ReactMarkdown>
                       </div>
                     ) : (
                       <Thinking step={stepN === 0 ? 'Thinking' : step} trail={trail} since={startedAt} />

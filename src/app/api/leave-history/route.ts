@@ -38,6 +38,8 @@ export async function GET(req: NextRequest) {
     supabase.from('leave_balances').select('casual, earned, wfh').eq('employee_id', employeeId).maybeSingle(),
   ]);
   if (!emp) return NextResponse.json({ error: 'Employee not found.' }, { status: 404 });
+  const joined = Math.min(Number(today.slice(0, 4)), Number(String(emp.joining_date).slice(0, 4)) || 2020);
+  if (year < joined) return NextResponse.json({ error: `No leave history before ${joined} (joined ${emp.joining_date}).` }, { status: 400 });
 
   let logo: Uint8Array | null = null;
   try {
