@@ -80,12 +80,40 @@ function SourceChips({ sources, steps }: { sources: Source[]; steps?: number }) 
   );
 }
 
-/** One step at a time: the current step slides in and shimmers; the counter ticks up. */
-function StepTicker({ step, n }: { step: string; n: number }) {
+/** Seconds since the question was sent. */
+function Elapsed({ since }: { since: number }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, []);
+  const s = Math.max(0, Math.floor((Date.now() - since) / 1000));
+  return <span className="num text-2xs text-ink-500">{s}s</span>;
+}
+
+/**
+ * While the AI works: a glowing orb and the current step (shimmering), the steps already done
+ * ticked off underneath, and a few soft placeholder lines where the answer will appear.
+ */
+function Thinking({ step, trail, since }: { step: string; trail: string[]; since: number }) {
   return (
-    <div className="flex items-center gap-2 py-0.5">
-      <span key={step} className="ai-step-in ai-shimmer text-[13px] font-medium">{step}</span>
-      {n > 1 && <span key={`n${n}`} className="ai-step-in rounded-full bg-white px-1.5 text-2xs text-ink-500 ring-1 ring-line">step {n}</span>}
+    <div aria-live="polite" aria-busy="true">
+      <div className="flex items-center gap-2.5">
+        <span className="ai-orb" aria-hidden />
+        <span key={step} className="ai-shimmer text-[13px] font-medium">{step || 'Thinking'}</span>
+        <Elapsed since={since} />
+      </div>
+      {trail.length > 0 && (
+        <ol className="mt-2.5 space-y-1 pl-[26px]">
+          {trail.map((t) => (
+            <li key={t} className="ai-step-in flex items-center gap-1.5 text-xs text-ink-500">
+              <Check className="h-3 w-3 text-emerald-600" aria-hidden />{t}
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="mt-3 space-y-2 pl-[26px]" aria-hidden>
+        <div className="shimmer h-2.5 w-[92%] rounded-full" />
+        <div className="shimmer h-2.5 w-[78%] rounded-full" />
+        <div className="shimmer h-2.5 w-[55%] rounded-full" />
+      </div>
     </div>
   );
 }
@@ -99,6 +127,8 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState('');
   const [stepN, setStepN] = useState(0);
+  const [trail, setTrail] = useState<string[]>([]);
+  const [startedAt, setStartedAt] = useState(0);
   const [draft, setDraft] = useState('');
   const [currentId, setCurrentId] = useState(chatId);
   const [confirm, setConfirm] = useState<{ id: string | 'all'; title: string } | null>(null);
@@ -145,7 +175,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
     msgRef.current = [...msgRef.current, { id: `u${Date.now()}`, role: 'user', content: q }];
     setMessages(msgRef.current);
     stick.current = true;
-    setBusy(true); setStep('Thinking'); setStepN(0); setDraft('');
+    setBusy(true); setStep('Thinking'); setStepN(0); setDraft(''); setTrail([]); setStartedAt(Date.now());
     const ctrl = new AbortController(); abortRef.current = ctrl;
     let steps = 0;
     const proposals: Proposal[] = [];
@@ -176,7 +206,11 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
           const line = buf.slice(0, i); buf = buf.slice(i + 1);
           if (!line.trim()) continue;
           const ev = JSON.parse(line);
-          if (ev.type === 'step') { steps++; setStep(ev.text); setStepN(steps); }
+          if (ev.type === 'step') {
+            steps++;
+            setStep((prev) => { if (prev && prev !== 'Thinking') setTrail((t) => (t[t.length - 1] === prev ? t : [...t, prev].slice(-4))); return ev.text; });
+            setStepN(steps);
+          }
           else if (ev.type === 'delta') setDraft((d) => d + ev.text);
           else if (ev.type === 'reset') setDraft('');
           else if (ev.type === 'action') proposals.push(ev.proposal);
@@ -219,7 +253,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
       {chats.map((c) => (
         <li key={c.id} className="group relative">
           <Link href={`/assistant?c=${c.id}`}
-            className={`block truncate rounded-md py-1.5 pl-2.5 pr-9 text-[13px] transition-colors ${c.id === currentId ? 'bg-white font-medium text-ink shadow-xs ring-1 ring-line' : 'text-ink-600 hover:bg-[#F2F0EE]'}`}>
+            className={`block truncate rounded-md py-1.5 pl-2.5 pr-9 text-[13px] transition-colors ${c.id === currentId ? 'bg-white font-medium text-ink shadow-xs ring-1 ring-line' : 'text-ink-600 hover:bg-muted'}`}>
             {c.title}
           </Link>
           <button type="button" onClick={() => setConfirm({ id: c.id, title: c.title })} aria-label={`Delete chat: ${c.title}`} title="Delete chat"
@@ -273,7 +307,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
 
         {/* Chat list (mobile) */}
         {chats.length > 0 && (
-          <details className="group border-b border-line bg-[#FFFFFF] px-4 py-2 lg:hidden">
+          <details className="group border-b border-line bg-white px-4 py-2 lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-medium text-ink-600">
               Recent chats ({chats.length}) <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
             </summary>
@@ -296,8 +330,9 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
               <div className="mt-6 grid gap-2 text-left sm:grid-cols-2">
                 {SUGGESTIONS.map((s, i) => (
                   <button key={s} type="button" onClick={() => send(s)} style={{ animationDelay: `${i * 50}ms` }}
-                    className="ai-step-in rounded-xl border border-line bg-[#FFFFFF] px-3.5 py-2.5 text-[13px] text-ink-700 transition-all hover:-translate-y-px hover:border-brand-200 hover:bg-white">
-                    {s}
+                    className="ai-step-in lift group flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3.5 py-2.5 text-[13px] text-ink-700">
+                    <span>{s}</span>
+                    <ArrowUp className="h-3.5 w-3.5 shrink-0 rotate-45 text-ink-400 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
                   </button>
                 ))}
               </div>
@@ -305,13 +340,13 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
           ) : (
             <div className="mx-auto max-w-3xl space-y-5">
               {messages.map((m) => m.role === 'user' ? (
-                <div key={m.id} className="flex animate-pop-in justify-end">
+                <div key={m.id} className="ai-msg-in flex justify-end">
                   <div className="max-w-[85%] whitespace-pre-wrap rounded-xl rounded-br-sm bg-ink px-4 py-2.5 text-[14px] text-white">{m.content}</div>
                 </div>
               ) : (
-                <div key={m.id} className="flex animate-pop-in gap-3">
+                <div key={m.id} className="ai-msg-in flex gap-3">
                   <Avatar />
-                  <div className={`min-w-0 flex-1 rounded-xl rounded-tl-sm border px-4 py-3 ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-[#FFFFFF]'}`}>
+                  <div className={`min-w-0 flex-1 rounded-xl rounded-tl-sm border px-4 py-3 ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-white'}`}>
                     <div className="assistant-md text-[14px] leading-relaxed text-ink">
                       <ReactMarkdown {...mdProps}>{m.content}</ReactMarkdown>
                     </div>
@@ -328,19 +363,15 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
               ))}
 
               {busy && (
-                <div className="flex animate-pop-in gap-3">
+                <div className="ai-msg-in flex gap-3">
                   <Avatar working />
-                  <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm border border-line bg-[#FFFFFF] px-4 py-3">
+                  <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm border border-line bg-white px-4 py-3">
                     {draft ? (
                       <div className="assistant-md ai-typing text-[14px] leading-relaxed text-ink">
                         <ReactMarkdown {...mdProps}>{draft}</ReactMarkdown>
                       </div>
-                    ) : stepN === 0 ? (
-                      <div className="py-0.5" aria-live="polite">
-                        <span className="ai-shimmer text-[13px] font-medium">Thinking…</span>
-                      </div>
                     ) : (
-                      <StepTicker step={step} n={stepN} />
+                      <Thinking step={stepN === 0 ? 'Thinking' : step} trail={trail} since={startedAt} />
                     )}
                   </div>
                 </div>
@@ -358,7 +389,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t border-line bg-white p-3 sm:p-4">
-          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-lg border border-line bg-[#FFFFFF] p-2 transition-shadow focus-within:border-brand-200 focus-within:ring-[3px] focus-within:ring-brand/10">
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-lg border border-line bg-white p-2 transition-shadow focus-within:border-brand-200 focus-within:ring-[3px] focus-within:ring-brand/10">
             <textarea ref={boxRef} rows={1} value={input} maxLength={4000}
               onChange={(e) => { setInput(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`; }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}

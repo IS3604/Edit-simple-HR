@@ -2,12 +2,12 @@ type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'muted' | '
 
 const tones: Record<Tone, string> = {
   neutral: 'bg-zinc-100 text-ink-600',
-  brand: 'bg-[#FFF1EA] text-[#9A3412]',
-  success: 'bg-[#ECFDF3] text-[#166534]',
-  warning: 'bg-[#FEF9C3] text-[#854D0E]',
-  danger: 'bg-[#FEF2F2] text-[#991B1B]',
+  brand: 'bg-brand-50 text-brand-700',
+  success: 'bg-emerald-50 text-emerald-800',
+  warning: 'bg-amber-50 text-amber-900',
+  danger: 'bg-red-50 text-red-800',
   muted: 'bg-zinc-100 text-ink-500',
-  info: 'bg-[#EEF2FF] text-[#1E40AF]',
+  info: 'bg-sky-50 text-sky-800',
 };
 
 export function Badge({ tone = 'neutral', dot = false, children }: { tone?: Tone; dot?: boolean; children: React.ReactNode }) {

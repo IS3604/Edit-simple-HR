@@ -25,6 +25,7 @@ const employees = people.map(([n, dept, des, cat, , dob, join], i) => ({
   id: uid(100 + i), profile_id: uid(i + 1), employee_code: `ES${String(i + 1).padStart(3, '0')}`, full_name: n,
   email: `${n.split(' ')[0].toLowerCase()}@editsimple.in`, department: dept, designation: des, joining_date: join,
   date_of_birth: dob, category: cat, status: 'active', created_at: '2025-01-01T00:00:00Z',
+  phone: i === 2 ? '+91 98765 43210' : '', emergency_name: i === 2 ? 'Sunita Rao' : '', emergency_relation: i === 2 ? 'Mother' : '', emergency_phone: i === 2 ? '+91 98111 22233' : '',
 }));
 const E = (i) => employees[i].id;
 const bal = [[0, 0, 0], [2, 9, 3], [3, 12.5, 2], [1, 6, 0], [4, 15, 0], [0, 4, 1], [2, 8, 3], [5, 18, 4], [1, 1, 4], [2, 7, 0]];
@@ -146,6 +147,7 @@ const rpc = {
     { employee_id: E(8), full_name: 'Vikram Shah', department: 'Design', kind: 'anniversary', on_date: d(5), years: 1 },
   ],
   hr_data_version: () => 1,
+  update_my_details: () => null,
 };
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');

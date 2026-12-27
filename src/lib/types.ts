@@ -45,12 +45,16 @@ export type Employee = {
   designation: string;
   joining_date: string;
   date_of_birth: string | null;
+  phone: string;
+  emergency_name: string;
+  emergency_relation: string;
+  emergency_phone: string;
   category: EmployeeCategory;
   status: EmployeeStatus;
 };
 
 export const EMPLOYEE_COLUMNS =
-  'id, profile_id, employee_code, full_name, email, department, designation, joining_date, date_of_birth, category, status';
+  'id, profile_id, employee_code, full_name, email, department, designation, joining_date, date_of_birth, phone, emergency_name, emergency_relation, emergency_phone, category, status';
 
 export type LeaveType = 'casual' | 'earned' | 'wfh' | 'unpaid';
 /** Types that have a balance (unpaid has none). */

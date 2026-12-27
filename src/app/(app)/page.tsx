@@ -115,7 +115,7 @@ async function StaffDashboard({ firstName, myEmployeeId, isSuper }: { firstName:
             ) : (
               <ul className="stagger divide-y divide-line">
                 {pending.map((r) => (
-                  <li key={r.id} className="px-5 py-3.5 transition-colors hover:bg-[#FAF9F8]">
+                  <li key={r.id} className="px-5 py-3.5 transition-colors hover:bg-subtle">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <PersonCell name={r.employee?.full_name ?? '—'} href={r.employee ? `/employees/${r.employee.id}` : undefined}
                         sub={`${typeLabel(r.leave_type)} · ${range(r)} · ${Number(r.days)} day${Number(r.days) === 1 ? '' : 's'}`} />
@@ -192,7 +192,7 @@ async function StaffDashboard({ firstName, myEmployeeId, isSuper }: { firstName:
                 ['Unpaid days this month', Number(hr?.unpaid_month ?? 0), '/requests?status=approved&kind=unpaid'],
               ].map(([label, value, href]) => (
                 <li key={label as string}>
-                  <Link href={href as string} className="flex items-center justify-between px-5 py-2.5 transition-colors hover:bg-[#FAF9F8]">
+                  <Link href={href as string} className="flex items-center justify-between px-5 py-2.5 transition-colors hover:bg-subtle">
                     <span className="text-ink-600">{label}</span>
                     <span className="num font-semibold text-ink"><CountUp value={value as number} /></span>
                   </Link>

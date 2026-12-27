@@ -46,12 +46,12 @@ export function BalanceCards({ row }: { row: LeaveOverview }) {
               <span className="text-[13px] text-ink-500">{c.unit ?? (owed ? 'days owed' : 'days left')}</span>
             </p>
             {c.progress !== null && (
-              <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#EFEDEA]" aria-hidden>
+              <div className="mt-3 h-1 overflow-hidden rounded-full bg-line-soft" aria-hidden>
                 <div className={`sweep h-full rounded-full ${owed ? 'bg-red-400' : 'bg-ink-700'}`} style={{ width: `${owed ? 100 : Math.max(0, c.progress)}%` }} />
               </div>
             )}
             <p className="mt-2.5 text-xs text-ink-500">{owed ? 'Shortfall is taken off next month’s WFH' : c.hint}</p>
-            {c.pending > 0 && <p className="mt-1 text-xs font-medium text-[#854D0E]">{days(c.pending)} day(s) awaiting HR approval</p>}
+            {c.pending > 0 && <p className="mt-1 text-xs font-medium text-amber-900">{days(c.pending)} day(s) awaiting HR approval</p>}
           </div>
         );
       })}

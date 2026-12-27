@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { Logo } from '@/components/Logo';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getCurrentProfile } from '@/lib/auth';
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
       <div className="w-full max-w-[380px]">
         <div className="mb-8 flex justify-center">
-          <Image src="/logo.png" alt="EditSimple" width={96} height={58} priority className="h-auto w-24" />
+          <Logo width={96} priority />
         </div>
         <div className="rounded-lg border border-line bg-white p-7 shadow-soft">
           <h1 className="text-lg font-semibold text-ink">Sign in to HR Portal</h1>

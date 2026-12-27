@@ -23,8 +23,8 @@ export function AvailabilityChart({ days, today, headcount }: { days: TeamDay[];
           return (
             <div key={d.date} role="listitem" aria-label={label} className="min-w-0">
               <div className={`relative flex h-32 flex-col justify-end overflow-hidden rounded-md ${off
-                ? d.holiday ? 'bg-amber-50' : 'bg-[repeating-linear-gradient(135deg,#F7F6F5_0,#F7F6F5_5px,#EFEDEA_5px,#EFEDEA_6px)]'
-                : 'bg-[#F7F6F5]'}`}>
+                ? d.holiday ? 'bg-amber-50' : 'hatch'
+                : 'bg-canvas'}`}>
                 {off ? (
                   <span className={`absolute inset-x-1 top-2 truncate text-center text-2xs font-medium ${d.holiday ? 'text-amber-800' : 'text-ink-500'}`}>
                     {d.holiday ?? 'Weekend'}

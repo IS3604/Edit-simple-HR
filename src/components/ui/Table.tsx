@@ -13,7 +13,7 @@ export function Th({ children, align = 'left', className = '' }: { children?: Re
   return (
     <th
       scope="col"
-      className={`sticky top-0 border-b border-line bg-[#FAF9F8] px-4 py-2 text-xs font-medium text-ink-500 first:rounded-tl-lg last:rounded-tr-lg ${align === 'right' ? 'text-right' : 'text-left'} ${className}`}
+      className={`sticky top-0 border-b border-line bg-subtle px-4 py-2 text-xs font-medium text-ink-500 first:rounded-tl-lg last:rounded-tr-lg ${align === 'right' ? 'text-right' : 'text-left'} ${className}`}
     >
       {children}
     </th>
@@ -21,11 +21,11 @@ export function Th({ children, align = 'left', className = '' }: { children?: Re
 }
 export function Td({ children, align = 'left', className = '' }: { children?: React.ReactNode; align?: 'left' | 'right'; className?: string }) {
   return (
-    <td className={`border-b border-[#EFEDEA] px-4 py-2.5 align-middle group-last:border-b-0 ${align === 'right' ? 'text-right tabular-nums' : ''} ${className}`}>
+    <td className={`border-b border-line-soft px-4 py-2.5 align-middle group-last:border-b-0 ${align === 'right' ? 'text-right tabular-nums' : ''} ${className}`}>
       {children}
     </td>
   );
 }
 export function Tr({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <tr className={`group transition-colors hover:bg-[#FAF9F8] ${className}`}>{children}</tr>;
+  return <tr className={`group transition-colors hover:bg-subtle ${className}`}>{children}</tr>;
 }

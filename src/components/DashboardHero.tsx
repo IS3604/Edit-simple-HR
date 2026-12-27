@@ -8,7 +8,7 @@ const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const btn = 'inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors';
-const btnSecondary = `${btn} border border-[#DCD8D4] bg-white text-ink hover:bg-[#FAF9F8] hover:border-ink-300`;
+const btnSecondary = `${btn} border border-line-strong bg-white text-ink hover:bg-subtle hover:border-ink-300`;
 
 /** Superadmin / Admin header: greeting, today's summary, actions, then today's numbers. */
 export function StaffHero({ today, isSuper, firstName, greeting, summary, ask, totalPending, inOffice, away, wfhToday, permanentWfh }: {

@@ -7,8 +7,8 @@ type Size = 'sm' | 'md';
 const variants: Record<Variant, string> = {
   primary: 'bg-ink text-white hover:bg-ink-700',
   brand: 'bg-brand-600 text-white hover:bg-brand-700',
-  secondary: 'bg-white text-ink border border-[#DCD8D4] hover:bg-[#FAF9F8] hover:border-ink-300',
-  ghost: 'text-ink-600 hover:bg-black/[0.04] hover:text-ink',
+  secondary: 'bg-white text-ink border border-line-strong hover:bg-subtle hover:border-ink-300',
+  ghost: 'text-ink-600 hover:bg-muted hover:text-ink',
   danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
   success: 'bg-ink text-white hover:bg-ink-700',
 };
@@ -28,7 +28,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       disabled={disabled || loading}
-      className={`inline-flex shrink-0 items-center justify-center rounded-md font-medium transition-[background-color,border-color,color,transform] active:translate-y-px disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-md font-medium transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-[.98] hover:shadow-xs disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
@@ -39,5 +39,5 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 /** Link styled as a button (for navigation). */
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', extra = '') {
-  return `inline-flex shrink-0 items-center justify-center rounded-md font-medium transition-colors active:translate-y-px ${variants[variant]} ${sizes[size]} ${extra}`;
+  return `inline-flex shrink-0 items-center justify-center rounded-md font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[.98] ${variants[variant]} ${sizes[size]} ${extra}`;
 }

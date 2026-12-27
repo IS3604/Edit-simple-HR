@@ -22,7 +22,7 @@ export function StatGroup({ title, stats }: { title?: string; stats: Stat[] }) {
           );
           const cls = 'block bg-white px-4 py-3.5 sm:px-5 sm:py-4';
           return s.href ? (
-            <Link key={s.label} href={s.href} className={`${cls} transition-colors hover:bg-[#FAF9F8]`}>{body}</Link>
+            <Link key={s.label} href={s.href} className={`${cls} transition-colors hover:bg-subtle`}>{body}</Link>
           ) : (
             <div key={s.label} className={cls}>{body}</div>
           );

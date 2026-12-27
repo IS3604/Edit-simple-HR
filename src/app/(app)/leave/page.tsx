@@ -5,6 +5,7 @@ import { buildApplyContext, fetchApplyBasics } from '@/lib/apply-context';
 import { REQUEST_COLUMNS, type LeaveOverview, type LeaveRequest } from '@/lib/types';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { FileDown } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BalanceCards } from '@/components/BalanceCards';
 import { RequestsTable } from '@/components/RequestsTable';
@@ -42,7 +43,12 @@ export default async function MyLeavePage() {
       <PageHeader
         title="My leave"
         description="Your balances and every request you’ve made."
-        actions={<ApplyDialog ctx={ctx} disabled={emp.status !== 'active'} />}
+        actions={<>
+          <a href="/api/leave-history" download className="inline-flex h-9 items-center gap-2 rounded-md border border-line-strong bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:bg-subtle">
+            <FileDown className="h-4 w-4" aria-hidden /> Leave history PDF
+          </a>
+          <ApplyDialog ctx={ctx} disabled={emp.status !== 'active'} />
+        </>}
       />
       {overview && <BalanceCards row={overview} />}
 

@@ -1,15 +1,30 @@
 import type { Config } from 'tailwindcss';
 
+/** Colour from the theme variables in globals.css (light by day, blue night theme in the evening). */
+const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 export default {
   content: ['./src/**/*.{ts,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        brand: { DEFAULT: '#EE6A3F', 50: '#FEF3EE', 100: '#FDE3D7', 200: '#F9C3AA', 600: '#C94E1E', 700: '#B4441C' },
-        ink: { DEFAULT: '#211B17', 700: '#3B3532', 600: '#55504C', 500: '#6E6965', 400: '#8A847F', 300: '#D6D2CE' },
-        canvas: '#F7F6F5',
-        line: '#E9E6E3',
-        sidebar: '#FFFFFF',
+        white: { DEFAULT: v('white') },
+        canvas: { DEFAULT: v('canvas') },
+        sidebar: { DEFAULT: v('sidebar') },
+        subtle: { DEFAULT: v('subtle') },
+        muted: { DEFAULT: v('muted') },
+        line: { DEFAULT: v('line'), 'soft': v('line-soft'), 'strong': v('line-strong') },
+        ink: { DEFAULT: v('ink'), 700: v('ink-700'), 600: v('ink-600'), 500: v('ink-500'), 400: v('ink-400'), 300: v('ink-300') },
+        brand: { DEFAULT: v('brand'), 50: v('brand-50'), 100: v('brand-100'), 200: v('brand-200'), 600: v('brand-600'), 700: v('brand-700') },
+        zinc: { 50: v('zinc-50'), 100: v('zinc-100'), 200: v('zinc-200'), 300: v('zinc-300') },
+        amber: { 50: v('amber-50'), 100: v('amber-100'), 200: v('amber-200'), 300: v('amber-300'), 600: v('amber-600'), 700: v('amber-700'), 800: v('amber-800'), 900: v('amber-900') },
+        emerald: { 50: v('emerald-50'), 100: v('emerald-100'), 200: v('emerald-200'), 500: v('emerald-500'), 600: v('emerald-600'), 700: v('emerald-700'), 800: v('emerald-800'), 900: v('emerald-900') },
+        red: { 50: v('red-50'), 100: v('red-100'), 200: v('red-200'), 400: v('red-400'), 500: v('red-500'), 600: v('red-600'), 700: v('red-700'), 800: v('red-800') },
+        sky: { 50: v('sky-50'), 100: v('sky-100'), 200: v('sky-200'), 500: v('sky-500'), 600: v('sky-600'), 700: v('sky-700'), 800: v('sky-800'), 900: v('sky-900') },
+        violet: { 50: v('violet-50'), 100: v('violet-100'), 200: v('violet-200'), 500: v('violet-500'), 700: v('violet-700'), 800: v('violet-800') },
+        rose: { 50: v('rose-50'), 100: v('rose-100'), 200: v('rose-200'), 500: v('rose-500'), 700: v('rose-700'), 800: v('rose-800') },
+        orange: { 100: v('orange-100'), 800: v('orange-800') },
         night: { DEFAULT: '#171514', 800: '#211E1C', 700: '#2C2826', 600: '#3A3532' },
       },
       fontFamily: {
@@ -19,9 +34,9 @@ export default {
       },
       boxShadow: {
         xs: '0 1px 2px rgba(24,24,27,0.04)',
-        card: '0 1px 2px rgba(33,27,23,0.04), inset 0 1px 0 rgba(255,255,255,0.7)',
+        card: 'var(--shadow-card)',
         soft: '0 1px 2px rgba(24,24,27,0.04)',
-        pop: '0 16px 40px -12px rgba(24,24,27,0.28), 0 2px 6px rgba(24,24,27,0.06)',
+        pop: 'var(--shadow-pop)',
       },
       fontSize: { '2xs': ['11px', '16px'] },
       keyframes: {

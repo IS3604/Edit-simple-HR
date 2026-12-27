@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { FileDown } from 'lucide-react';
+import { todayIST } from '@/lib/leave-utils';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -62,7 +64,7 @@ export default async function EmployeePage({
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <Avatar name={employee.full_name} size="lg" />
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold ">{employee.full_name}</h1>
+          <h1 className="text-xl font-semibold tracking-[-0.01em]">{employee.full_name}</h1>
           <p className="mt-0.5 text-sm text-ink-500">
             <span className="font-mono text-xs">{employee.employee_code}</span> · {employee.email}
             {employee.designation && <> · {employee.designation}</>}
@@ -72,6 +74,10 @@ export default async function EmployeePage({
           <Badge tone={employee.status === 'active' ? 'success' : 'muted'} dot>{employee.status === 'active' ? 'Active' : 'Inactive'}</Badge>
           <Badge>{CATEGORY_LABEL[employee.category]}</Badge>
           {role && <Badge tone="brand">{ROLE_LABEL[role]}</Badge>}
+          <a href={`/api/leave-history?employee=${employee.id}&year=${todayIST().slice(0, 4)}`} download
+            className="ml-1 inline-flex h-7 items-center gap-1.5 rounded-md border border-line-strong bg-white px-2.5 text-xs font-medium text-ink transition-colors hover:bg-subtle">
+            <FileDown className="h-3.5 w-3.5" aria-hidden /> Leave history PDF
+          </a>
         </div>
       </div>
 
@@ -104,6 +110,10 @@ export default async function EmployeePage({
               <Item label="Designation" value={employee.designation} />
               <Item label="Joining date" value={formatDate(employee.joining_date)} />
               <Item label="Birthday" value={formatDayMonth(employee.date_of_birth)} />
+              <Item label="Phone" value={employee.phone ? <a href={`tel:${employee.phone.replace(/[^+0-9]/g, '')}`} className="hover:text-brand-700">{employee.phone}</a> : '—'} />
+              <Item label="Emergency contact" value={employee.emergency_name
+                ? <span>{employee.emergency_name}{employee.emergency_relation ? ` (${employee.emergency_relation})` : ''} · <a href={`tel:${employee.emergency_phone.replace(/[^+0-9]/g, '')}`} className="hover:text-brand-700">{employee.emergency_phone}</a></span>
+                : '—'} />
               <Item label="Category" value={CATEGORY_LABEL[employee.category]} />
               {overview && (
                 <Item label="Monthly allocation"
@@ -154,7 +164,7 @@ export default async function EmployeePage({
   );
 }
 
-function Item({ label, value }: { label: string; value: string }) {
+function Item({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <dt className="text-xs text-ink-500">{label}</dt>

@@ -34,6 +34,10 @@ export function EmployeeForm({ action, employee }: Props) {
         )}
         <Field label="Joining date" name="joining_date" type="date" defaultValue={employee?.joining_date} required />
         <Field label="Date of birth (optional)" name="date_of_birth" type="date" defaultValue={employee?.date_of_birth ?? undefined} min="1940-01-01" max="2015-12-31" />
+        <Field label="Phone (optional)" name="phone" type="tel" defaultValue={employee?.phone ?? ''} placeholder="+91 98765 43210" />
+        <Field label="Emergency contact name (optional)" name="emergency_name" defaultValue={employee?.emergency_name ?? ''} />
+        <Field label="Relation" name="emergency_relation" defaultValue={employee?.emergency_relation ?? ''} placeholder="e.g. Mother" />
+        <Field label="Emergency contact phone" name="emergency_phone" type="tel" defaultValue={employee?.emergency_phone ?? ''} />
         <Field label="Department" name="department" defaultValue={employee?.department} placeholder="Design" />
         <Field label="Designation" name="designation" defaultValue={employee?.designation} placeholder="Video Editor" />
         <div>
@@ -94,7 +98,7 @@ function LoginSetup() {
       <div className="grid gap-2 sm:grid-cols-2">
         {([['invite', 'Email an invite', 'They get a link and choose their own password.'], ['password', 'Set a temporary password', 'You share it with them yourself.']] as const).map(([v, t, d]) => (
           <label key={v} className={`flex cursor-pointer gap-2.5 rounded-lg border bg-white p-3 text-[13px] ${mode === v ? 'border-brand-300 ring-2 ring-brand/10' : 'border-line'}`}>
-            <input type="radio" name="login" value={v} checked={mode === v} onChange={() => setMode(v)} className="mt-0.5 accent-[#EE6A3F]" />
+            <input type="radio" name="login" value={v} checked={mode === v} onChange={() => setMode(v)} className="mt-0.5 accent-brand" />
             <span><span className="block font-medium text-ink">{t}</span><span className="text-ink-500">{d}</span></span>
           </label>
         ))}

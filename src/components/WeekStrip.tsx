@@ -5,9 +5,9 @@ export type DayPlan = { date: string; kind: 'holiday' | 'leave' | 'wfh' | 'pendi
 const style: Record<DayPlan['kind'], string> = {
   holiday: 'bg-amber-50 text-amber-900 ring-amber-200',
   leave: 'bg-brand-50 text-brand-700 ring-brand-200',
-  wfh: 'bg-[#F2F0EE] text-ink-700 ring-[#E2DED9]',
+  wfh: 'bg-muted text-ink-700 ring-line-strong',
   pending: 'bg-zinc-50 text-ink-600 ring-zinc-200 border-dashed',
-  weekend: 'bg-[#F7F6F5] text-ink-500 ring-transparent',
+  weekend: 'bg-canvas text-ink-500 ring-transparent',
   work: 'bg-white text-ink-600 ring-line',
 };
 const icon = { holiday: PartyPopper, leave: CalendarOff, wfh: Home, pending: Hourglass } as const;

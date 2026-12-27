@@ -8,6 +8,10 @@ export type EmployeeInput = {
   joining_date: string;
   /** undefined = not on the form (e.g. AI edits) → left unchanged */
   date_of_birth?: string | null;
+  phone?: string;
+  emergency_name?: string;
+  emergency_relation?: string;
+  emergency_phone?: string;
   category: EmployeeCategory;
 };
 
@@ -28,6 +32,8 @@ export function parseEmployeeFields(fd: FormData): { data?: EmployeeInput; error
     designation: str(fd, 'designation'),
     joining_date: str(fd, 'joining_date'),
     ...(fd.has('date_of_birth') ? { date_of_birth: str(fd, 'date_of_birth') || null } : {}),
+    ...(fd.has('phone') ? { phone: str(fd, 'phone') } : {}),
+    ...(fd.has('emergency_name') ? { emergency_name: str(fd, 'emergency_name'), emergency_relation: str(fd, 'emergency_relation'), emergency_phone: str(fd, 'emergency_phone') } : {}),
     category: str(fd, 'category') as EmployeeCategory,
   };
   if (data.full_name.length < 2 || data.full_name.length > 100) return { error: 'Enter the full name (2–100 characters).' };
@@ -37,6 +43,11 @@ export function parseEmployeeFields(fd: FormData): { data?: EmployeeInput; error
   if (!isValidDate(data.joining_date)) return { error: 'Enter a valid joining date.' };
   if (data.date_of_birth && (!isValidDate(data.date_of_birth) || data.date_of_birth < '1940-01-01' || data.date_of_birth > '2015-12-31'))
     return { error: 'Enter a valid date of birth (or leave it empty).' };
+  const phoneOk = (v?: string) => !v || /^\+?[0-9 ()-]{7,20}$/.test(v);
+  if (!phoneOk(data.phone)) return { error: 'Enter a valid phone number.' };
+  if (!phoneOk(data.emergency_phone)) return { error: 'Enter a valid emergency contact number.' };
+  if (!!data.emergency_name !== !!data.emergency_phone && (data.emergency_name !== undefined))
+    return { error: 'Give both a name and a phone number for the emergency contact (or leave both empty).' };
   if (!CATEGORIES.includes(data.category)) return { error: 'Choose a category.' };
   return { data };
 }
