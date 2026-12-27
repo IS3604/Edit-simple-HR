@@ -20,8 +20,12 @@
   --c-brand-50: 254 243 238;
   --c-brand-100: 253 227 215;
   --c-brand-200: 249 195 170;
+  --c-brand-300: 245 160 125;
+  --c-brand-400: 241 132 92;
+  --c-brand-500: 238 106 63;
   --c-brand-600: 201 78 30;
   --c-brand-700: 180 68 28;
+  --c-brand-800: 140 52 22;
   --c-zinc-50: 250 250 250;
   --c-zinc-100: 244 244 245;
   --c-zinc-200: 228 228 231;
@@ -97,8 +101,12 @@ html.dark {
   --c-brand-50: 42 27 25;
   --c-brand-100: 58 36 29;
   --c-brand-200: 92 52 38;
+  --c-brand-300: 140 70 48;
+  --c-brand-400: 200 98 64;
+  --c-brand-500: 240 122 82;
   --c-brand-600: 240 122 82;
   --c-brand-700: 255 159 125;
+  --c-brand-800: 255 184 158;
   --c-zinc-50: 20 32 54;
   --c-zinc-100: 26 39 64;
   --c-zinc-200: 34 49 77;
@@ -392,3 +400,30 @@ html.dark .sk { background-image: linear-gradient(100deg, transparent 38%, color
 /* tables, lists and quotes in an answer rise in block by block */
 .ai-typing > *, .ai-reveal > * { animation: es-panel .45s cubic-bezier(.16,1,.3,1) both; }
 @media (prefers-reduced-motion: reduce) { .assistant-md .aw, .ai-land, .ai-typing > *, .ai-reveal > * { animation: none !important; } }
+
+/* ---- Emails: mail-window composer ---- */
+.mail-label { width: 56px; flex-shrink: 0; font-size: 12.5px; font-weight: 500; color: rgb(var(--c-ink-500)); }
+.mail-input { height: 32px; background: transparent; font-size: 14px; color: rgb(var(--c-ink)); outline: none; border-radius: 6px; }
+.mail-input::placeholder { color: rgb(var(--c-ink-400)); }
+.mail-input:focus-visible { box-shadow: none; }
+select.mail-input { padding-right: 4px; }
+.mail-link { font-size: 12.5px; font-weight: 500; color: rgb(var(--c-ink-500)); padding: 2px 6px; border-radius: 6px; transition: color .15s, background-color .15s; }
+.mail-link:hover { color: rgb(var(--c-ink)); background: rgb(var(--c-subtle)); }
+.mail-x { display: inline-flex; padding: 5px; border-radius: 6px; color: rgb(var(--c-ink-400)); transition: color .15s, background-color .15s; }
+.mail-x:hover { color: rgb(var(--c-ink)); background: rgb(var(--c-subtle)); }
+.mail-card:focus-within { box-shadow: var(--shadow-card), 0 0 0 3px rgb(var(--c-brand) / .07); }
+.mail-card { transition: box-shadow .25s ease; }
+
+.ai-chip { position: relative; color: rgb(var(--c-brand-800)); background: rgb(var(--c-brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--c-brand) / .25); overflow: hidden; }
+.ai-chip::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%); transform: translateX(-120%); animation: ai-chip-sheen 4.5s ease-in-out 1.2s infinite; pointer-events: none; }
+html.dark .ai-chip::after { background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .12) 50%, transparent 65%); }
+.ai-chip:hover, .ai-chip.is-on { background: rgb(var(--c-brand-100)); box-shadow: inset 0 0 0 1px rgb(var(--c-brand) / .45); }
+@keyframes ai-chip-sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+.just-filled { animation: just-filled 1.4s cubic-bezier(.16,1,.3,1) both; }
+@keyframes just-filled { 0% { background-color: rgb(var(--c-brand) / .10); } 100% { background-color: transparent; } }
+.chip-in { animation: chip-in .35s cubic-bezier(.16,1,.3,1) both; }
+@keyframes chip-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+.upload-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 40%; background: rgb(var(--c-brand)); animation: sk-run 1.1s cubic-bezier(.65,0,.35,1) infinite; }
+.send-btn { box-shadow: 0 1px 0 rgb(255 255 255 / .15) inset, 0 4px 12px -4px rgb(var(--c-brand) / .55); }
+@media (prefers-reduced-motion: reduce) { .ai-chip::after, .just-filled, .chip-in, .upload-bar { animation: none !important; } }

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 // Local stand-in for Supabase (Auth + PostgREST subset) with sample data, for
 // viewing every page without a real project. Dev/visual checks only.
 // Usage: node scripts/fake-supabase.mjs   (listens on :54321)
@@ -70,13 +71,27 @@ const holidays = [
 ].map(([holiday_date, name], i) => ({ id: uid(800 + i), holiday_date, name }));
 const app_settings = [{ id: 1, weekend_days: [0, 6], timezone: 'Asia/Kolkata', el_cap: 20, ai_mode: 'smart', celebrate_email_person: true, celebrate_email_team: false, email_senders: ['hr@editsimple.in'], updated_at: null }];
 const announcements = [
-  { id: uid(950), created_at: `${d(-2)}T06:30:00Z`, subject: 'Office closed on 25 December', from_address: 'hr@editsimple.in', audience: { label: 'Everyone (10)' }, recipients: 10, delivered: 10, failed: 0, body: '' },
+  { id: uid(950), created_at: `${d(-2)}T06:30:00Z`, subject: 'Office closed on 25 December', from_address: 'hr@editsimple.in', reply_to: '', audience: { label: 'Everyone (8)' }, recipients: 8, delivered: 8, failed: 0, status: 'sent', scheduled_for: null, cc: ['founder@editsimple.in'], attachments: [{ name: 'Holiday-list-2027.pdf', size: 184320, path: 'x/holiday.pdf' }], body: 'Hi {first_name},\n\nThe office will be closed on 25 December for Christmas.\n\nRegards,\nHR' },
+  { id: uid(951), created_at: `${d(-9)}T05:10:00Z`, subject: 'Salary for November has been credited', from_address: 'hr@editsimple.in', reply_to: '', audience: { label: 'Everyone (8)' }, recipients: 8, delivered: 8, failed: 0, status: 'sent', scheduled_for: null, cc: [], attachments: [], body: 'Hi {first_name},\n\nYour salary for November has been credited.' },
+  { id: uid(952), created_at: `${d(-1)}T05:10:00Z`, subject: 'Happy New Year, {first_name}!', from_address: 'hr@editsimple.in', reply_to: '', audience: { label: 'Everyone (8)' }, recipients: 8, delivered: 8, failed: 0, status: 'scheduled', scheduled_for: '2027-01-01T03:30:00Z', cc: [], attachments: [], body: 'Hi {first_name},\n\nHappy New Year!' },
 ];
+const announcement_recipients = [
+  ...employees.slice(0, 8).map((e, i) => ({ id: uid(1100 + i), announcement_id: uid(950), employee_id: e.id, name: e.full_name, email: e.email, kind: 'to', token: uid(1200 + i), provider_id: 'r' + i, delivered: true,
+    opened_at: i < 6 ? `${d(-2)}T0${7 + (i % 3)}:1${i}:00Z` : null, last_opened_at: i < 6 ? `${d(-1)}T09:00:00Z` : null, open_count: i < 6 ? 1 + (i % 3) : 0 })),
+  { id: uid(1150), announcement_id: uid(950), employee_id: null, name: '', email: 'founder@editsimple.in', kind: 'cc', token: uid(1250), provider_id: 'c1', delivered: true, opened_at: `${d(-2)}T07:00:00Z`, last_opened_at: `${d(-2)}T07:00:00Z`, open_count: 1 },
+  ...employees.slice(0, 8).map((e, i) => ({ id: uid(1300 + i), announcement_id: uid(951), employee_id: e.id, name: e.full_name, email: e.email, kind: 'to', token: uid(1400 + i), provider_id: 's' + i, delivered: true,
+    opened_at: i < 7 ? `${d(-9)}T06:00:00Z` : null, last_opened_at: null, open_count: i < 7 ? 1 : 0 })),
+  ...employees.slice(0, 8).map((e, i) => ({ id: uid(1500 + i), announcement_id: uid(952), employee_id: e.id, name: e.full_name, email: e.email, kind: 'to', token: uid(1600 + i), provider_id: 'n' + i, delivered: true, opened_at: null, last_opened_at: null, open_count: 0 })),
+];
+const email_templates = [
+  { id: uid(1700), name: 'Monthly town hall', subject: 'Town hall on [Date]', body: 'Hi {first_name},\n\nOur monthly town hall is on [Date] at 4 pm.\n\nRegards,\nHR', created_by: uid(1), created_at: `${d(-20)}T06:00:00Z`, updated_at: `${d(-20)}T06:00:00Z` },
+];
+const storage = new Map();
 const assistant_chats = [
   { id: uid(970), user_id: uid(1), title: 'Who is on leave next week?', created_at: `${d(-1)}T08:00:00Z`, updated_at: `${d(-1)}T08:01:00Z` },
   { id: uid(971), user_id: uid(1), title: 'Unpaid days in November', created_at: `${d(-4)}T08:00:00Z`, updated_at: `${d(-4)}T08:01:00Z` },
 ];
-const tables = { profiles, employees, leave_balances, leave_allocations, leave_requests, leave_transactions, special_grants, holidays, app_settings, announcements, assistant_chats, assistant_messages: [], assistant_cache: [], push_subscriptions: [], celebration_log: [] };
+const tables = { profiles, employees, leave_balances, leave_allocations, leave_requests, leave_transactions, special_grants, holidays, app_settings, announcements, announcement_recipients, email_templates, assistant_chats, assistant_messages: [], assistant_cache: [], push_subscriptions: [], celebration_log: [] };
 
 // leave_overview view
 const overview = () => employees.map((e, i) => {
@@ -148,6 +163,7 @@ const rpc = {
   ],
   hr_data_version: () => 1,
   update_my_details: () => null,
+  record_email_open: (b) => { const r = announcement_recipients.find((x) => x.token === b.p_token); if (r) { r.opened_at ??= new Date().toISOString(); r.open_count++; } return null; },
 };
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -156,17 +172,37 @@ const whoFromAuth = (h) => { try { return JSON.parse(Buffer.from((h ?? '').repla
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  let body = ''; for await (const c of req) body += c;
-  const send = (status, data, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(data === undefined ? '' : JSON.stringify(data)); };
+  const chunks = []; for await (const c of req) chunks.push(c); const raw = Buffer.concat(chunks); const body = raw.toString();
+  const cors = { 'access-control-allow-origin': req.headers.origin ?? '*', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': req.headers['access-control-request-headers'] ?? '*', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' };
+  if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+  const send = (status, data, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...cors, ...headers }); res.end(data === undefined ? '' : JSON.stringify(data)); };
   if (url.pathname === '/auth/v1/user') {
     const sub = whoFromAuth(req.headers.authorization); const p = profiles.find((x) => x.id === sub);
     return p ? send(200, { id: p.id, email: p.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: p.created_at }) : send(401, { msg: 'no user' });
   }
   if (url.pathname.startsWith('/auth/v1/.well-known')) return send(200, { keys: [] });
   if (url.pathname.startsWith('/auth/v1/')) return send(200, {});
+  const st = url.pathname.match(/^\/storage\/v1\/object\/(?:authenticated\/)?([\w-]+)\/?(.*)$/);
+  if (st) {
+    const key = `${st[1]}/${decodeURIComponent(st[2])}`;
+    if (req.method === 'POST' || req.method === 'PUT') { storage.set(key, { raw, type: req.headers['content-type'] }); return send(200, { Key: key, Id: key }); }
+    if (req.method === 'DELETE') { for (const pfx of JSON.parse(body || '{}').prefixes ?? []) storage.delete(`${st[1]}/${pfx}`); return send(200, []); }
+    const f = storage.get(key); if (!f) return send(404, { message: 'Object not found', statusCode: '404' });
+    res.writeHead(200, { 'content-type': f.type ?? 'application/octet-stream', ...cors }); return res.end(f.raw);
+  }
   const m = url.pathname.match(/^\/rest\/v1\/(rpc\/)?(\w+)$/);
   if (!m) return send(404, { message: 'not found' });
   if (m[1]) { const fn = rpc[m[2]]; return fn ? send(200, fn(body ? JSON.parse(body) : Object.fromEntries(url.searchParams))) : send(200, null); }
+  if (['email_templates', 'announcements', 'announcement_recipients'].includes(m[2]) && req.method !== 'GET' && req.method !== 'HEAD') {
+    const t = tables[m[2]];
+    const match = (r) => [...url.searchParams].every(([k, v]) => ['select', 'on_conflict', 'columns'].includes(k) || test(r, k, v));
+    if (req.method === 'DELETE') { for (let i = t.length - 1; i >= 0; i--) if (match(t[i])) t.splice(i, 1); return send(200, []); }
+    const one = (req.headers.accept ?? '').includes('vnd.pgrst.object');
+    if (req.method === 'PATCH') { const p = JSON.parse(body); const hit = t.filter(match); hit.forEach((r) => Object.assign(r, p)); return send(200, one ? hit[0] : hit); }
+    const items = [].concat(JSON.parse(body || '[]')); const out = [];
+    for (const it of items) { const ex = it.id && t.find((r) => r.id === it.id); if (ex) { Object.assign(ex, it); out.push(ex); } else { const row = { id: it.id ?? crypto.randomUUID(), created_at: new Date().toISOString(), ...it }; t.unshift(row); out.push(row); } }
+    return send(201, one ? out[0] : out);
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(201, []);
   const { rows, total } = query(m[2], url.searchParams);
   const single = (req.headers.accept ?? '').includes('vnd.pgrst.object');

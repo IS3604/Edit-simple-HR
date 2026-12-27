@@ -1,4 +1,4 @@
--- EditSimple HR — complete database setup (migrations 0001 → 0020 in one file).
+-- EditSimple HR — complete database setup (migrations 0001 → 0021 in one file).
 -- Use on a NEW Supabase project. For an existing one, run only the migrations you haven't applied.
 
 
@@ -322,7 +322,6 @@ revoke insert, update, delete on public.leave_balances, public.leave_requests,
 revoke insert, delete on public.profiles, public.leave_allocations, public.app_settings from authenticated;
 revoke delete on public.employees from authenticated;
 
-
 -- >>>>>>>>>> 0002_employee_management.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0002 Employee management
@@ -382,7 +381,6 @@ create trigger employees_sync_name after update of full_name on public.employees
 
 -- Fast name / email / code search
 create index employees_name_idx on public.employees (lower(full_name));
-
 
 -- >>>>>>>>>> 0003_balance_engine.sql <<<<<<<<<<
 -- =====================================================================
@@ -614,7 +612,6 @@ revoke update on public.leave_allocations from authenticated;
 
 revoke all on public.leave_overview from anon;
 grant select on public.leave_overview to authenticated;
-
 
 -- >>>>>>>>>> 0004_requests_grants_overview.sql <<<<<<<<<<
 -- =====================================================================
@@ -944,7 +941,6 @@ grant  execute on function public.set_allocation(uuid, numeric, numeric, numeric
 revoke all on public.leave_overview from anon;
 grant select on public.leave_overview to authenticated;
 
-
 -- >>>>>>>>>> 0005_cron.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0005 Scheduled jobs (pg_cron)
@@ -967,7 +963,6 @@ select cron.schedule('es-hr-year-end-cl-expiry', '20 18 31 12 *', $$select publi
 
 -- Check:   select jobname, schedule, active from cron.job;
 -- History: select * from cron.job_run_details order by start_time desc limit 20;
-
 
 -- >>>>>>>>>> 0006_auto_approve_halfday_cancel.sql <<<<<<<<<<
 -- =====================================================================
@@ -1225,7 +1220,6 @@ grant  execute on function public.decide_request(uuid, boolean, text) to authent
 grant  execute on function public.cancel_request(uuid) to authenticated;
 grant  execute on function public.team_calendar(date, date) to authenticated;
 
-
 -- >>>>>>>>>> 0007_scenario_fixes.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0007 Fixes found by the AI-employee scenario simulation
@@ -1332,8 +1326,6 @@ begin
   return json_build_object('id', v_id, 'status', v_status, 'days', v_days, 'available', v_bal);
 end $$;
 
-
-
 -- >>>>>>>>>> 0008_push_subscriptions.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0008 Web push subscriptions
@@ -1381,7 +1373,6 @@ revoke execute on function public.save_push_subscription(text, text, text, text)
 revoke execute on function public.delete_push_subscription(text) from public, anon;
 grant  execute on function public.save_push_subscription(text, text, text, text) to authenticated;
 grant  execute on function public.delete_push_subscription(text) to authenticated;
-
 
 -- >>>>>>>>>> 0009_grant_edit_revoke.sql <<<<<<<<<<
 -- =====================================================================
@@ -1589,8 +1580,6 @@ begin
 
   return json_build_object('id', v_id, 'status', v_status, 'days', v_days, 'available', v_bal);
 end $$;
-
-
 
 -- >>>>>>>>>> 0010_negative_balances.sql <<<<<<<<<<
 -- =====================================================================
@@ -1863,7 +1852,6 @@ end $$;
 revoke execute on function public._neg_limit(public.leave_type) from public, anon;
 grant  execute on function public._neg_limit(public.leave_type) to authenticated;
 
-
 -- >>>>>>>>>> 0011_team_calendar_for_all.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0011 Team calendar visible to everyone
@@ -1896,7 +1884,6 @@ end $$;
 revoke execute on function public.team_calendar(date, date) from public, anon;
 grant  execute on function public.team_calendar(date, date) to authenticated;
 
-
 -- >>>>>>>>>> 0012_realtime.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0012 Live updates (Supabase Realtime)
@@ -1920,14 +1907,12 @@ begin
   end loop;
 end $$;
 
-
 -- >>>>>>>>>> 0013_unpaid_leave_type.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0013 New leave type: Unpaid leave
 -- Safe to run together with 0014 in one go (0014 only compares as text).
 -- =====================================================================
 alter type public.leave_type add value if not exists 'unpaid';
-
 
 -- >>>>>>>>>> 0014_policy_v2.sql <<<<<<<<<<
 -- =====================================================================
@@ -2484,7 +2469,6 @@ begin
   );
 end $$;
 
-
 -- >>>>>>>>>> 0015_assistant.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0015 Superadmin AI assistant: saved chats
@@ -2524,7 +2508,6 @@ create policy assistant_messages_own on public.assistant_messages for all to aut
 
 revoke all on public.assistant_chats, public.assistant_messages from anon;
 grant select, insert, update, delete on public.assistant_chats, public.assistant_messages to authenticated;
-
 
 -- >>>>>>>>>> 0016_assistant_cache.sql <<<<<<<<<<
 -- =====================================================================
@@ -2570,7 +2553,6 @@ $$;
 revoke execute on function public.hr_data_version() from public, anon;
 grant  execute on function public.hr_data_version() to authenticated;
 
-
 -- >>>>>>>>>> 0017_ai_mode.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0017 Ask HR AI: how changes are applied
@@ -2581,7 +2563,6 @@ grant  execute on function public.hr_data_version() to authenticated;
 alter table public.app_settings add column if not exists ai_mode text not null default 'manual';
 alter table public.app_settings drop constraint if exists app_settings_ai_mode_chk;
 alter table public.app_settings add constraint app_settings_ai_mode_chk check (ai_mode in ('manual', 'smart', 'auto'));
-
 
 -- >>>>>>>>>> 0018_wfh_cancel_same_day.sql <<<<<<<<<<
 -- 0018: employees can cancel an approved WFH on the same day (full refund). Leave still only before it starts.
@@ -2713,8 +2694,6 @@ begin
   );
 end $$;
 
-
-
 -- >>>>>>>>>> 0019_celebrations_announcements.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0019 Birthdays, work anniversaries & email announcements (14 Dec 2026)
@@ -2826,7 +2805,6 @@ end $$;
 revoke execute on function public.set_email_settings(boolean, boolean, text[]) from public, anon;
 grant  execute on function public.set_email_settings(boolean, boolean, text[]) to authenticated;
 
-
 -- >>>>>>>>>> 0020_personal_details.sql <<<<<<<<<<
 -- =====================================================================
 -- EditSimple HR — 0020 Personal details (27 Dec 2026)
@@ -2895,3 +2873,93 @@ begin
 end $$;
 revoke execute on function public.update_my_details(text, date, text, text, text) from public, anon;
 grant  execute on function public.update_my_details(text, date, text, text, text) to authenticated;
+
+-- >>>>>>>>>> 0021_email_suite.sql <<<<<<<<<<
+-- =====================================================================
+-- EditSimple HR — 0021 Email suite (28 Dec 2026)
+--
+--   1. announcements: scheduled sends, CC, attachments, status.
+--   2. announcement_recipients: one row per copy sent, with an open-tracking
+--      token. record_email_open() is called by the tracking pixel (server only).
+--   3. email_templates: the Superadmin's own reusable emails.
+--   4. Storage bucket "email-attachments" (private, Superadmin only).
+-- =====================================================================
+
+alter table public.announcements
+  add column if not exists status        text not null default 'sent',
+  add column if not exists scheduled_for timestamptz,
+  add column if not exists cc            text[] not null default '{}',
+  add column if not exists attachments   jsonb not null default '[]',
+  add column if not exists cancelled_at  timestamptz;
+
+do $$ begin
+  alter table public.announcements add constraint announcements_status_chk
+    check (status in ('sent', 'scheduled', 'cancelled', 'failed'));
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.announcements add constraint announcements_cc_max check (cardinality(cc) <= 20);
+exception when duplicate_object then null; end $$;
+
+create table if not exists public.announcement_recipients (
+  id               uuid primary key default gen_random_uuid(),
+  announcement_id  uuid not null references public.announcements (id) on delete cascade,
+  employee_id      uuid references public.employees (id) on delete set null,
+  name             text not null default '',
+  email            text not null,
+  kind             text not null default 'to' check (kind in ('to', 'cc')),
+  token            uuid not null unique default gen_random_uuid(),
+  provider_id      text,
+  delivered        boolean not null default false,
+  opened_at        timestamptz,
+  last_opened_at   timestamptz,
+  open_count       int not null default 0
+);
+create index if not exists announcement_recipients_ann_idx on public.announcement_recipients (announcement_id);
+alter table public.announcement_recipients enable row level security;
+drop policy if exists announcement_recipients_superadmin_read on public.announcement_recipients;
+create policy announcement_recipients_superadmin_read on public.announcement_recipients for select to authenticated
+  using (public.is_superadmin());
+revoke insert, update, delete on public.announcement_recipients from anon, authenticated;
+
+-- Tracking pixel: first open time, last open time, count. Unknown tokens are ignored.
+create or replace function public.record_email_open(p_token uuid)
+returns void language sql security definer set search_path = public as $$
+  update public.announcement_recipients
+     set opened_at = coalesce(opened_at, now()), last_opened_at = now(), open_count = open_count + 1
+   where token = p_token;
+$$;
+revoke all on function public.record_email_open(uuid) from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function public.record_email_open(uuid) to service_role;
+  end if;
+end $$;
+
+create table if not exists public.email_templates (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null check (char_length(name) between 1 and 60),
+  subject     text not null check (char_length(subject) between 1 and 150),
+  body        text not null check (char_length(body) between 1 and 20000),
+  created_by  uuid references public.profiles (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+alter table public.email_templates enable row level security;
+drop policy if exists email_templates_superadmin on public.email_templates;
+create policy email_templates_superadmin on public.email_templates for all to authenticated
+  using (public.is_superadmin()) with check (public.is_superadmin());
+grant select, insert, update, delete on public.email_templates to authenticated;
+
+-- Attachments bucket (skipped where Supabase Storage isn't installed, e.g. plain Postgres tests).
+do $$ begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public, file_size_limit)
+    values ('email-attachments', 'email-attachments', false, 10485760)
+    on conflict (id) do update set public = false, file_size_limit = 10485760;
+
+    execute 'drop policy if exists email_attachments_superadmin on storage.objects';
+    execute $p$create policy email_attachments_superadmin on storage.objects for all to authenticated
+      using (bucket_id = 'email-attachments' and public.is_superadmin())
+      with check (bucket_id = 'email-attachments' and public.is_superadmin())$p$;
+  end if;
+end $$;

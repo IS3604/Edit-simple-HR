@@ -7,6 +7,8 @@ export async function middleware(request: NextRequest) {
   if (request.method === 'POST' && request.headers.has('next-action')) return NextResponse.next();
   // Scheduled jobs authenticate with CRON_SECRET inside the route.
   if (request.nextUrl.pathname.startsWith('/api/cron/')) return NextResponse.next();
+  // Email open-tracking pixel: loaded by mail apps, never signed in.
+  if (request.nextUrl.pathname.startsWith('/api/e/')) return NextResponse.next();
 
   let response = NextResponse.next({ request });
 

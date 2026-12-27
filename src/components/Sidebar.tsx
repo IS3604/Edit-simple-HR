@@ -11,7 +11,6 @@ import { ROLE_LABEL, type Role } from '@/lib/types';
 import { Avatar } from '@/components/ui/Avatar';
 import { signOut } from '@/app/login/actions';
 import { Logo } from '@/components/Logo';
-import { ThemeSwitch } from '@/components/ThemeSwitch';
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard, leave: CalendarCheck2, requests: ClipboardCheck, calendar: CalendarRange, employees: Users,
@@ -92,7 +91,6 @@ export function Sidebar({ groups, user, pendingCount }: Props) {
 
   const userBlock = (
     <div className="border-t border-line p-3">
-      <div className="mb-2 px-1"><ThemeSwitch /></div>
       <Link href="/account" className={`flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-muted ${isActive('/account') ? 'bg-muted' : ''}`}>
         <Avatar name={user.name} size="sm" />
         <div className="min-w-0 flex-1 leading-tight">
