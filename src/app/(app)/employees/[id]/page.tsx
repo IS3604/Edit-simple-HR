@@ -6,6 +6,7 @@ import { historyYears, nextYearStart } from '@/lib/history-years';
 import { todayIST } from '@/lib/leave-utils';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import {
   CATEGORY_LABEL, EMPLOYEE_COLUMNS, REQUEST_COLUMNS, ROLE_LABEL,
   type Employee, type LeaveOverview, type LeaveRequest, type LeaveTxn, type Role,
@@ -55,6 +56,14 @@ export default async function EmployeePage({
   const requests = (reqs ?? []) as unknown as LeaveRequest[];
   const isSuper = me.role === 'superadmin';
   const isSelf = employee.profile_id === me.id;
+  // Has this person ever signed in? Decides "invite" vs "password reset" wording.
+  let signedInBefore = false;
+  if (isSuper && employee.profile_id && !isSelf) {
+    try {
+      const { data } = await createAdminClient().auth.admin.getUserById(employee.profile_id);
+      signedInBefore = Boolean(data?.user?.last_sign_in_at);
+    } catch { /* fall back to invite wording */ }
+  }
 
   return (
     <>
@@ -135,9 +144,9 @@ export default async function EmployeePage({
             </Card>
             {employee.profile_id && !isSelf && (
               <Card className="overflow-hidden">
-                <CardHeader title="Sign-in" description="Email a link to set their own password, or set one yourself" />
+                <CardHeader title="Sign-in & password" description="Email a link to set their own password, or set one yourself" />
                 <div className="space-y-5 p-5">
-                  <InviteForm id={employee.id} email={employee.email} />
+                  <InviteForm id={employee.id} email={employee.email} signedInBefore={signedInBefore} />
                   <details className="group">
                     <summary className="cursor-pointer list-none text-[13px] font-medium text-ink-500 hover:text-ink">Or set a temporary password…</summary>
                     <div className="mt-3"><PasswordForm id={employee.id} /></div>

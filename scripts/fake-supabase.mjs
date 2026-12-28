@@ -181,6 +181,9 @@ http.createServer(async (req, res) => {
     return p ? send(200, { id: p.id, email: p.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: p.created_at }) : send(401, { msg: 'no user' });
   }
   if (url.pathname.startsWith('/auth/v1/.well-known')) return send(200, { keys: [] });
+  const au = url.pathname.match(/^\/auth\/v1\/admin\/users\/([\w-]+)$/);
+  if (au && req.method === 'GET') return send(200, { id: au[1], email: 'x@editsimple.in', last_sign_in_at: au[1].endsWith('8') ? null : '2026-12-01T05:00:00Z' });
+  if (url.pathname === '/auth/v1/admin/generate_link') return send(200, { action_link: 'https://x', hashed_token: 'hash123', properties: { hashed_token: 'hash123', action_link: 'https://x' } });
   if (url.pathname.startsWith('/auth/v1/')) return send(200, {});
   const st = url.pathname.match(/^\/storage\/v1\/object\/(?:authenticated\/)?([\w-]+)\/?(.*)$/);
   if (st) {

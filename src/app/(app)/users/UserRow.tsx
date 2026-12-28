@@ -1,12 +1,13 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-import { updateUserAccess } from './actions';
+import { useActionState, useState, useTransition } from 'react';
+import { KeyRound } from 'lucide-react';
+import { sendResetLink, updateUserAccess } from './actions';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { PersonCell } from '@/components/ui/Avatar';
 import { Td, Tr } from '@/components/ui/Table';
-import { useActionToast } from '@/components/ui/Toaster';
+import { toast, useActionToast } from '@/components/ui/Toaster';
 import { ROLES, ROLE_LABEL, type Profile, type Role } from '@/lib/types';
 
 export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
@@ -16,6 +17,15 @@ export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
   const [active, setActive] = useState(user.is_active);
   const dirty = role !== user.role || active !== user.is_active;
   const formId = `user-${user.id}`;
+  const [sending, startSend] = useTransition();
+  const sendReset = () => startSend(async () => {
+    const r = await sendResetLink(user.id);
+    if (r.success) { toast(r.success); return; }
+    if (r.link) {
+      try { await navigator.clipboard.writeText(r.link); toast(`${r.error ?? 'Email failed.'} The link is copied: send it to them yourself.`, 'error'); return; } catch { /* fall through */ }
+    }
+    toast(r.error ?? 'Couldn’t send the link.', 'error');
+  });
 
   return (
     <Tr>
@@ -38,7 +48,13 @@ export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
         <form id={formId} action={action}>
           <input type="hidden" name="id" value={user.id} />
           {!isSelf && (
-            <Button type="submit" size="sm" variant={dirty ? 'primary' : 'secondary'} disabled={!dirty} loading={pending}>Save</Button>
+            <span className="inline-flex items-center gap-2">
+              <Button type="button" size="sm" variant="ghost" onClick={sendReset} loading={sending} disabled={!user.is_active}
+                title={user.is_active ? `Email ${user.email} a link to set a new password` : 'Make them active first'}>
+                <KeyRound className="h-3.5 w-3.5" /> Reset link
+              </Button>
+              <Button type="submit" size="sm" variant={dirty ? 'primary' : 'secondary'} disabled={!dirty} loading={pending}>Save</Button>
+            </span>
           )}
         </form>
       </Td>

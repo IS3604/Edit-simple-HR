@@ -161,8 +161,9 @@ export async function sendEmployeeInvite(_prev: { error?: string; success?: stri
   const profile = emp.profile as unknown as { role: Role; is_active: boolean } | null;
   if (!profile) return { error: 'This employee has no login yet.' };
   if (emp.status !== 'active' || !profile.is_active) return { error: 'Reactivate this employee before sending an invite.' };
-  const r = await sendInvite({ email: emp.email as string, name: emp.full_name as string, role: profile.role });
-  if (r.sent) return { success: `Invite sent to ${emp.email}.` };
+  const reset = fd.get('reason') === 'reset';
+  const r = await sendInvite({ email: emp.email as string, name: emp.full_name as string, role: profile.role, reason: reset ? 'reset' : 'invite' });
+  if (r.sent) return { success: reset ? `Password reset link sent to ${emp.email}.` : `Invite sent to ${emp.email}.` };
   return { error: `${r.error ?? 'Email failed.'}${r.link ? ' Copy the link below and send it yourself.' : ''}`, link: r.link };
 }
 

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { friendlyDbError } from '@/lib/validation/employee';
 import { ROLES, type ActionState, type Role } from '@/lib/types';
+import { sendInvite } from '@/lib/invite';
 
 export async function updateUserAccess(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const me = await requireProfile(['superadmin']);
@@ -48,4 +49,17 @@ export async function updateUserAccess(_prev: ActionState, formData: FormData): 
   revalidatePath('/users');
   revalidatePath('/employees');
   return { success: 'Access updated.' };
+}
+
+/** Emails a one-time "Set a new password" link (for someone who forgot theirs). */
+export async function sendResetLink(profileId: string): Promise<{ error?: string; success?: string; link?: string }> {
+  const me = await requireProfile(['superadmin']);
+  if (profileId === me.id) return { error: 'Change your own password from My account.' };
+  const supabase = await createClient();
+  const { data: p } = await supabase.from('profiles').select('email, full_name, role, is_active').eq('id', profileId).maybeSingle();
+  if (!p) return { error: 'User not found.' };
+  if (!p.is_active) return { error: 'This user can’t sign in. Make them active first.' };
+  const r = await sendInvite({ email: p.email as string, name: (p.full_name as string) || (p.email as string), role: p.role as Role, reason: 'reset' });
+  if (r.sent) return { success: `Password reset link sent to ${p.email}.` };
+  return { error: r.error ?? 'Email failed.', link: r.link };
 }
