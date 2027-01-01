@@ -99,7 +99,7 @@ const overview = () => employees.map((e, i) => {
   const pend = (t) => leave_requests.filter((r) => r.employee_id === e.id && r.status === 'pending' && r.leave_type === t).reduce((s, r) => s + r.days, 0);
   return { employee_id: e.id, full_name: e.full_name, employee_code: e.employee_code, email: e.email, department: e.department, category: e.category, status: e.status,
     casual_per_month: a.casual_per_month, earned_per_month: a.earned_per_month, wfh_per_month: a.wfh_per_month, casual: b.casual, earned: b.earned, wfh: b.wfh,
-    pending_casual: pend('casual'), pending_earned: pend('earned'), pending_wfh: pend('wfh'), pending_unpaid: pend('unpaid'), unpaid_month: i === 3 ? 1 : 0, unpaid_year: i === 3 ? 2 : 0 };
+    pending_casual: pend('casual'), pending_earned: pend('earned'), pending_wfh: pend('wfh'), pending_unpaid: pend('unpaid'), unpaid_month: i === 3 ? 1 : 0, unpaid_year: i === 3 ? 2 : 0, wfh_granted_month: i === 2 ? 1 : 0 };
 });
 
 const FK = { employee: { employees: (row) => row.employee_id ? ['id', row.employee_id] : ['profile_id', row.id] }, profile: { profiles: (row) => ['id', row.profile_id] }, granter: { profiles: (row) => ['id', row.granted_by] } };

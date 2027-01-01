@@ -91,6 +91,8 @@ export type LeaveOverview = {
   pending_unpaid: number;
   unpaid_month: number;
   unpaid_year: number;
+  /** Net WFH granted / deducted this month (after the 0023 update). */
+  wfh_granted_month?: number;
 };
 
 export type LeaveTxn = {

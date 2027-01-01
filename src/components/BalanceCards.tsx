@@ -16,6 +16,9 @@ const TONES = {
 };
 
 /** CL / EL / WFH balances + unpaid days. WFH is hidden for Permanent WFH employees. */
+/** This month's WFH pool: allocation plus anything granted (never below what's left). */
+export const wfhTotal = (r: LeaveOverview) => Math.max(Number(r.wfh), Number(r.wfh_per_month) + Number(r.wfh_granted_month ?? 0));
+
 export function BalanceCards({ row }: { row: LeaveOverview }) {
   const elAtCap = Number(row.earned) >= EL_CAP;
   const unpaidMonth = Number(row.unpaid_month ?? 0), unpaidYear = Number(row.unpaid_year ?? 0);
@@ -27,8 +30,10 @@ export function BalanceCards({ row }: { row: LeaveOverview }) {
       progress: Math.min(100, (Number(row.earned) / EL_CAP) * 100) },
     ...(row.category === 'permanent_wfh' ? [] : [{
       key: 'wfh', label: 'WFH this month', value: Number(row.wfh), pending: Number(row.pending_wfh), icon: Home, tone: TONES.wfh,
-      hint: `${days(row.wfh_per_month)} per month · resets on the 1st`,
-      progress: Number(row.wfh_per_month) > 0 ? Math.min(100, (Number(row.wfh) / Number(row.wfh_per_month)) * 100) : null,
+      hint: Number(row.wfh_granted_month ?? 0) !== 0
+        ? `${days(row.wfh_per_month)} per month ${Number(row.wfh_granted_month) > 0 ? '+' : '−'} ${days(Math.abs(Number(row.wfh_granted_month)))} ${Number(row.wfh_granted_month) > 0 ? 'granted' : 'deducted'} · resets on the 1st`
+        : `${days(row.wfh_per_month)} per month · resets on the 1st`,
+      progress: wfhTotal(row) > 0 ? Math.min(100, (Number(row.wfh) / wfhTotal(row)) * 100) : null,
     }]),
     { key: 'unpaid', label: 'Unpaid leave', value: unpaidMonth, pending: Number(row.pending_unpaid ?? 0), icon: Wallet, tone: TONES.unpaid,
       hint: `${days(unpaidYear)} this year · salary is deducted`, progress: null, unit: 'this month' },

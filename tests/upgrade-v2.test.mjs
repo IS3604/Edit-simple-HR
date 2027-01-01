@@ -26,7 +26,7 @@ const post = (emp, t, amt) => db.query(`select _post_txn($1, $2::leave_type, 'ad
 await post(h, 'casual', -3); await post(h, 'earned', -1.5); await post(h, 'wfh', -2); await post(o, 'casual', 2);
 await db.query(`insert into special_grants (employee_id, leave_type, days, reason, granted_by) select $1, 'earned', 2, 'old', null where false`, [h]);
 // Upgrade: each file is its own transaction (Supabase SQL editor run)
-for (const f of files.filter((f) => f >= '0013')) await db.query(readFileSync(`supabase/migrations/${f}`, 'utf8'));
+for (const f of files.filter((f) => f >= '0013' && f < '0015')) await db.query(readFileSync(`supabase/migrations/${f}`, 'utf8'));
 const b = (await db.query(`select e.employee_code c, e.category::text cat, casual::float, earned::float, wfh::float from employees e join leave_balances b on b.employee_id=e.id order by 1`)).rows;
 assert.deepEqual(b, [
   { c: 'E1', cat: 'office', casual: 0, earned: 0, wfh: -2 },
@@ -39,5 +39,7 @@ assert.equal(notes.length, 2);
 // Re-running 0014 is safe (idempotent)
 await db.query(readFileSync('supabase/migrations/0014_policy_v2.sql', 'utf8'));
 assert.equal((await db.query(`select count(*)::int c from leave_transactions where note like 'Negative%'`)).rows[0].c, 2);
+// The rest of the migrations still apply cleanly on top.
+for (const f of files.filter((f) => f >= '0015')) await db.query(readFileSync(`supabase/migrations/${f}`, 'utf8'));
 await db.end();
 console.log('✓ upgrade: negative CL/EL cleared to 0 with ledger notes, WFH −2 kept, hybrid → office, 0014 re-runnable');

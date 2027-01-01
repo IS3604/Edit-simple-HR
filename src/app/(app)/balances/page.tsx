@@ -12,6 +12,7 @@ import { Table, TableScroll, Td, Th } from '@/components/ui/Table';
 import { RowLink } from '@/components/ui/RowLink';
 import { FilterBar } from '@/components/FilterBar';
 import { StatStrip } from '@/components/ui/StatStrip';
+import { wfhTotal } from '@/components/BalanceCards';
 import { Segmented } from '@/components/ui/Segmented';
 
 export const metadata = { title: 'Leave balances' };
@@ -56,7 +57,7 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
   const sum = (f: (r: LeaveOverview) => number) => rows.reduce((n, r) => n + f(r), 0);
   const wfhRows = rows.filter((r) => r.category !== 'permanent_wfh');
   const wfhLeft = wfhRows.reduce((n, r) => n + Math.max(0, Number(r.wfh)), 0);
-  const wfhAllowed = wfhRows.reduce((n, r) => n + Number(r.wfh_per_month), 0);
+  const wfhAllowed = wfhRows.reduce((n, r) => n + wfhTotal(r), 0);
   const unpaidPeople = rows.filter((r) => Number(r.unpaid_month ?? 0) > 0).length;
   const atCap = rows.filter((r) => Number(r.earned) >= EL_CAP).length;
   const sortHref = (k: string) => {
@@ -113,7 +114,9 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
                       <Td align="right"><Meter value={days(r.earned)} sub={atCap ? `at ${EL_CAP}-day cap` : `+${days(r.earned_per_month)}/mo · cap ${EL_CAP}`} pct={(Number(r.earned) / EL_CAP) * 100} tone="bg-violet-500" warn={atCap} /></Td>
                       <Td align="right">
                         {r.category === 'permanent_wfh' ? <span className="text-xs text-ink-500">Always WFH</span>
-                          : <Meter value={days(r.wfh)} sub={`of ${days(r.wfh_per_month)} this month`} pct={Number(r.wfh_per_month) ? (Number(r.wfh) / Number(r.wfh_per_month)) * 100 : 0} tone="bg-sky-500" />}
+                          : <Meter value={days(r.wfh)}
+                              sub={Number(r.wfh_granted_month ?? 0) > 0 ? `of ${days(r.wfh_per_month)} + ${days(r.wfh_granted_month ?? 0)} granted` : Number(r.wfh_granted_month ?? 0) < 0 ? `of ${days(r.wfh_per_month)} − ${days(-Number(r.wfh_granted_month))} deducted` : `of ${days(r.wfh_per_month)} this month`}
+                              pct={wfhTotal(r) ? (Number(r.wfh) / wfhTotal(r)) * 100 : 0} tone="bg-sky-500" />}
                       </Td>
                       <Td align="right">{unpaid > 0 ? <Meter value={days(unpaid)} sub={`${days(r.unpaid_year)} this year`} pct={null} tone="" warn /> : <span className="text-ink-500">—</span>}</Td>
                       <Td align="right">{pending > 0 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-200"><span className="ping h-1.5 w-1.5 rounded-full bg-amber-600" />{days(pending)}</span> : <span className="text-ink-500">—</span>}</Td>

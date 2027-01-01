@@ -307,10 +307,15 @@ ok('team calendar: everyone can see it; employees only get name + leave/WFH (no 
 
 await db.exec(`insert into employees (employee_code, full_name, email, joining_date, category) values ('ES-006','Six','e6@editsimple.com','2024-01-01','office')`);
 const e6 = (await db.query(`select id from employees where employee_code='ES-006'`)).rows[0].id;
+const al6 = (await db.query(`select casual_per_month c, earned_per_month e, wfh_per_month w, configured_at is not null k from leave_allocations where employee_id='${e6}'`)).rows[0];
+assert.deepEqual([+al6.c, +al6.e, +al6.w, al6.k], [1, 1, 4, true]);
 await db.exec(`select run_monthly_accrual()`);
-assert.equal((await db.query(`select count(*)::int c from leave_transactions where employee_id='${e6}'`)).rows[0].c, 0);
-assert.equal((await as(SA, `select set_allocation('${e6}', 1, 1, 2) r`)).rows[0].r, 'credited');
-ok('monthly job skips never-configured allocations, so first save still credits the month');
+const b6 = (await db.query(`select casual, earned, wfh from leave_balances where employee_id='${e6}'`)).rows[0];
+assert.deepEqual([+b6.casual, +b6.earned, +b6.wfh], [1, 1, 4]);
+await db.exec(`select run_monthly_accrual()`);
+assert.equal((await db.query(`select count(*)::int c from leave_transactions where employee_id='${e6}'`)).rows[0].c, 3, 're-running never doubles up');
+assert.equal((await as(SA, `select set_allocation('${e6}', 1, 1, 2) r`)).rows[0].r, 'next_month');
+ok('new employees get the standard 1 CL / 1 EL / 4 WFH automatically; the monthly job credits them once');
 
 // ===== 0009: edit / revoke special grants =====
 const elOf = async (id) => +(await db.query(`select earned from leave_balances where employee_id='${id}'`)).rows[0].earned;

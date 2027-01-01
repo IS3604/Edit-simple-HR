@@ -34,6 +34,12 @@ jobs:
           PGPASSWORD: postgres
           APPLY_P: '0.25'
           CANCEL_P: '0.1'
+      - name: Monthly credits + WFH grant regression (real Postgres)
+        run: npm run test:monthly
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
       - name: Push notification simulation (VAPID + encryption + recipients)
         run: npm run test:push
       - name: Build
