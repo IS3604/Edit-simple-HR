@@ -7,8 +7,9 @@ import { Loader2, Search } from 'lucide-react';
 
 /** Filters update the URL as you type/select (shareable, back-button friendly). */
 export function FilterBar({
-  q, placeholder, selects, clearHref, active,
+  q, placeholder, selects, clearHref, active, children,
 }: {
+  children?: React.ReactNode;
   q: string;
   placeholder: string;
   selects: { name: string; value: string; label: string; options: { value: string; label: string }[] }[];
@@ -56,6 +57,7 @@ export function FilterBar({
         </select>
       ))}
       {active && <Link href={clearHref} className="px-2 text-sm text-ink-500 hover:text-ink">Clear filters</Link>}
+      {children && <div className="ml-auto flex items-center gap-2">{children}</div>}
     </div>
   );
 }

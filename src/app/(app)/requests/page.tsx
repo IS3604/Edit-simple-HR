@@ -1,11 +1,13 @@
-import Link from 'next/link';
+import { CalendarClock, CheckCircle2, Hourglass, XCircle } from 'lucide-react';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { todayIST } from '@/lib/leave-utils';
 import { REQUEST_COLUMNS, STATUS_LABEL, type LeaveRequest, type RequestStatus } from '@/lib/types';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { RequestsTable } from '@/components/RequestsTable';
+import { RequestList } from '@/components/RequestList';
+import { StatStrip } from '@/components/ui/StatStrip';
+import { Segmented } from '@/components/ui/Segmented';
 import { CancelButton } from '@/components/CancelButton';
 import { DecideForm } from './DecideForm';
 
@@ -37,8 +39,18 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   query = status === 'pending'
     ? query.order('start_date', { ascending: true })
     : query.order('start_date', { ascending: false }).limit(200);
-  const { data, error } = await query;
+  const monthStart = `${today.slice(0, 7)}-01`;
+  const [{ data, error }, counts, monthRows] = await Promise.all([
+    query,
+    supabase.from('leave_requests').select('status, leave_type').eq('status', 'pending'),
+    supabase.from('leave_requests').select('status, days, leave_type, start_date, end_date').gte('decided_at', `${monthStart}T00:00:00+05:30`),
+  ]);
   const rows = (data ?? []) as unknown as LeaveRequest[];
+  const pendingAll = (counts.data ?? []) as { status: string; leave_type: string }[];
+  const decided = (monthRows.data ?? []) as { status: string; days: number; leave_type: string; start_date: string; end_date: string }[];
+  const approvedMonth = decided.filter((r) => r.status === 'approved');
+  const rejectedMonth = decided.filter((r) => r.status === 'rejected').length;
+  const awayToday = approvedMonth.filter((r) => r.start_date <= today && r.end_date >= today).length;
 
   const href = (s: string, k = kind) => `/requests?status=${s}${k ? `&kind=${k}` : ''}`;
   const myEmployeeId = me.employee?.id;
@@ -52,42 +64,41 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     return null;
   };
 
+  const monthName = new Date(`${today}T00:00:00Z`).toLocaleString('en-IN', { month: 'long', timeZone: 'UTC' });
   return (
     <>
       <PageHeader
+        eyebrow={<><span className="h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden />Leave &amp; WFH requests</>}
         title="Requests"
         description={isSuper
           ? 'Leave within balance is approved automatically. Requests for extra days need your decision.'
           : 'Leave within balance is approved automatically. Extra-day requests are decided by a Superadmin.'}
       />
 
+      <StatStrip stats={[
+        { label: 'Needs a decision', value: pendingAll.length, icon: <Hourglass className="h-3.5 w-3.5" />, tone: 'amber',
+          note: pendingAll.length ? `${pendingAll.filter((r) => r.leave_type === 'unpaid').length} unpaid · ${pendingAll.filter((r) => r.leave_type === 'wfh').length} WFH` : 'All caught up' },
+        { label: `Approved in ${monthName}`, value: approvedMonth.length, icon: <CheckCircle2 className="h-3.5 w-3.5" />, tone: 'emerald',
+          note: `${approvedMonth.reduce((n, r) => n + Number(r.days), 0).toLocaleString('en-IN')} days in total` },
+        { label: `Rejected in ${monthName}`, value: rejectedMonth, icon: <XCircle className="h-3.5 w-3.5" />, tone: 'red', note: rejectedMonth ? 'With a note to the employee' : 'None this month' },
+        { label: 'Away today', value: awayToday, icon: <CalendarClock className="h-3.5 w-3.5" />, tone: 'sky', note: 'Approved this month, includes WFH' },
+      ]} />
+
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap rounded-lg border border-line bg-white p-0.5 shadow-xs" role="tablist" aria-label="Status">
-          {STATUSES.map((s) => (
-            <Link key={s} href={href(s)} role="tab" aria-selected={status === s}
-              className={`rounded-md px-3 py-1.5 text-[13px] transition-colors ${status === s ? 'bg-ink font-medium text-white' : 'text-ink-600 hover:text-ink'}`}>
-              {TAB_LABEL[s]}
-            </Link>
-          ))}
-        </div>
-        <div className="inline-flex rounded-lg border border-line bg-white p-0.5 shadow-xs" aria-label="Type">
-          {KINDS.map((k) => (
-            <Link key={k.value} href={href(status, k.value)}
-              className={`rounded-md px-3 py-1.5 text-[13px] transition-colors ${kind === k.value ? 'bg-zinc-100 font-medium text-ink' : 'text-ink-500 hover:text-ink'}`}>
-              {k.label}
-            </Link>
-          ))}
-        </div>
+        <Segmented label="Status" active={status}
+          items={STATUSES.map((s2) => ({ key: s2, label: TAB_LABEL[s2], href: href(s2), ...(s2 === 'pending' ? { count: pendingAll.length } : {}) }))} />
+        <Segmented label="Type" size="sm" active={kind || 'all'}
+          items={KINDS.map((k) => ({ key: k.value || 'all', label: k.label, href: href(status, k.value) }))} />
       </div>
 
       <Card className="overflow-hidden">
         {error ? (
           <p className="p-6 text-sm text-red-600">Could not load requests. Refresh to try again.</p>
         ) : (
-          <RequestsTable
+          <RequestList
             rows={rows}
             showEmployee
-            actionHeader={status === 'pending' ? 'Decision' : ''}
+            groupByMonth={status !== 'pending'}
             empty={status === 'pending' ? 'All caught up' : 'No requests found'}
             emptyDescription={status === 'pending' ? 'No extra-day requests are waiting.' : undefined}
             action={action}

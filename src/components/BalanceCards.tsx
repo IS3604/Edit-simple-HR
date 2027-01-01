@@ -35,23 +35,28 @@ export function BalanceCards({ row }: { row: LeaveOverview }) {
   ];
 
   return (
-    <div className={`grid grid-cols-1 overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 ${cards.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`} style={{ gap: 1 }}>
+    <div className={`stagger grid grid-cols-1 gap-4 sm:grid-cols-2 ${cards.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
       {cards.map((c, i) => {
         const owed = c.key === 'wfh' && c.value < 0;
+        const Icon = c.icon;
         return (
-          <div key={c.key} className="bg-white px-5 py-4">
-            <p className="text-xs text-ink-500">{c.label}</p>
-            <p className="mt-1.5 flex items-baseline gap-1.5">
-              <span className={`num text-2xl font-semibold leading-none ${owed ? 'text-red-600' : 'text-ink'}`}><CountUp value={days(c.value)} delay={300 + i * 80} /></span>
+          <div key={c.key} className="bal-card lift relative overflow-hidden rounded-xl border border-line bg-white px-5 pb-4 pt-5 shadow-card">
+            <span aria-hidden className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${c.tone.edge} to-transparent`} />
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[13px] font-medium text-ink-600">{c.label}</p>
+              <span className={`grid h-8 w-8 place-items-center rounded-lg ring-1 ring-inset ${c.tone.chip}`}><Icon className="h-4 w-4" aria-hidden /></span>
+            </div>
+            <p className="mt-2 flex items-baseline gap-1.5">
+              <span className={`num text-[30px] font-semibold leading-none tracking-tight ${owed ? 'text-red-600' : 'text-ink'}`}><CountUp value={days(c.value)} delay={300 + i * 80} /></span>
               <span className="text-[13px] text-ink-500">{c.unit ?? (owed ? 'days owed' : 'days left')}</span>
             </p>
-            {c.progress !== null && (
-              <div className="mt-3 h-1 overflow-hidden rounded-full bg-line-soft" aria-hidden>
-                <div className={`sweep h-full rounded-full ${owed ? 'bg-red-400' : 'bg-ink-700'}`} style={{ width: `${owed ? 100 : Math.max(0, c.progress)}%` }} />
+            {c.progress !== null ? (
+              <div className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-line-soft" aria-hidden>
+                <div className={`sweep h-full rounded-full ${owed ? 'bg-red-400' : c.tone.bar}`} style={{ width: `${owed ? 100 : Math.max(0, c.progress)}%` }} />
               </div>
-            )}
+            ) : <div className="mt-3.5 h-1.5" aria-hidden />}
             <p className="mt-2.5 text-xs text-ink-500">{owed ? 'Shortfall is taken off next month’s WFH' : c.hint}</p>
-            {c.pending > 0 && <p className="mt-1 text-xs font-medium text-amber-900">{days(c.pending)} day(s) awaiting HR approval</p>}
+            {c.pending > 0 && <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-amber-900"><span className="ping h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden />{days(c.pending)} day(s) awaiting HR approval</p>}
           </div>
         );
       })}

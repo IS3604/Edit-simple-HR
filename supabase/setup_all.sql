@@ -1,4 +1,4 @@
--- EditSimple HR — complete database setup (migrations 0001 → 0021 in one file).
+-- EditSimple HR — complete database setup (migrations 0001 → 0022 in one file).
 -- Use on a NEW Supabase project. For an existing one, run only the migrations you haven't applied.
 
 
@@ -2963,3 +2963,26 @@ do $$ begin
       with check (bucket_id = 'email-attachments' and public.is_superadmin())$p$;
   end if;
 end $$;
+
+-- >>>>>>>>>> 0022_profile_prompt.sql <<<<<<<<<<
+-- =====================================================================
+-- EditSimple HR — 0022 Profile-completion reminder (31 Dec 2026)
+--
+-- A popup asks people to fill in missing personal details (date of birth,
+-- phone, emergency contact) each time they open the portal, until done.
+-- The Superadmin decides whether it runs, who sees it and which details count.
+-- =====================================================================
+
+alter table public.app_settings
+  add column if not exists profile_prompt jsonb not null
+    default '{"enabled": true, "roles": ["employee", "admin"], "fields": ["date_of_birth", "phone", "emergency"]}'::jsonb;
+
+do $$ begin
+  alter table public.app_settings add constraint app_settings_profile_prompt_shape check (
+    jsonb_typeof(profile_prompt -> 'enabled') = 'boolean'
+    and jsonb_typeof(profile_prompt -> 'roles') = 'array'
+    and jsonb_typeof(profile_prompt -> 'fields') = 'array'
+    and (profile_prompt -> 'roles') <@ '["employee", "admin", "superadmin"]'::jsonb
+    and (profile_prompt -> 'fields') <@ '["date_of_birth", "phone", "emergency"]'::jsonb
+  );
+exception when duplicate_object then null; end $$;

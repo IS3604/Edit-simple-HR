@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { friendlyDbError } from '@/lib/validation/employee';
 import { ROLES, type ActionState, type Role } from '@/lib/types';
 import { sendInvite } from '@/lib/invite';
+import { normalisePrompt } from '@/lib/profile-prompt';
 
 export async function updateUserAccess(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const me = await requireProfile(['superadmin']);
@@ -62,4 +63,18 @@ export async function sendResetLink(profileId: string): Promise<{ error?: string
   const r = await sendInvite({ email: p.email as string, name: (p.full_name as string) || (p.email as string), role: p.role as Role, reason: 'reset' });
   if (r.sent) return { success: `Password reset link sent to ${p.email}.` };
   return { error: r.error ?? 'Email failed.', link: r.link };
+}
+
+/** Superadmin: turn the profile reminder on/off, pick who sees it and which details count. */
+export async function saveProfilePrompt(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireProfile(['superadmin']);
+  const cfg = normalisePrompt({ enabled: fd.get('enabled') === 'on', roles: fd.getAll('roles').map(String), fields: fd.getAll('fields').map(String) });
+  if (cfg.enabled && !cfg.roles.length) return { error: 'Pick at least one group to remind.' };
+  if (cfg.enabled && !cfg.fields.length) return { error: 'Pick at least one detail to ask for.' };
+  const supabase = await createClient();
+  const { error } = await supabase.from('app_settings').update({ profile_prompt: cfg }).eq('id', 1);
+  if (error) return { error: error.message.includes('profile_prompt') ? 'Run the latest database update first.' : 'Couldn’t save.' };
+  revalidatePath('/users');
+  revalidatePath('/', 'layout');
+  return { success: cfg.enabled ? 'Reminder saved.' : 'Reminder turned off.' };
 }

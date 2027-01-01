@@ -69,7 +69,7 @@ const special_grants = [
 const holidays = [
   ['2026-12-25', 'Christmas'], ['2027-01-01', 'New Year’s Day'], ['2027-01-26', 'Republic Day'], ['2027-03-22', 'Holi'], ['2026-11-08', 'Diwali'], ['2026-10-02', 'Gandhi Jayanti'],
 ].map(([holiday_date, name], i) => ({ id: uid(800 + i), holiday_date, name }));
-const app_settings = [{ id: 1, weekend_days: [0, 6], timezone: 'Asia/Kolkata', el_cap: 20, ai_mode: 'smart', celebrate_email_person: true, celebrate_email_team: false, email_senders: ['hr@editsimple.in'], updated_at: null }];
+const app_settings = [{ id: 1, weekend_days: [0, 6], timezone: 'Asia/Kolkata', el_cap: 20, ai_mode: 'smart', celebrate_email_person: true, celebrate_email_team: false, email_senders: ['hr@editsimple.in'], profile_prompt: { enabled: true, roles: ['employee', 'admin'], fields: ['date_of_birth', 'phone', 'emergency'] }, updated_at: null }];
 const announcements = [
   { id: uid(950), created_at: `${d(-2)}T06:30:00Z`, subject: 'Office closed on 25 December', from_address: 'hr@editsimple.in', reply_to: '', audience: { label: 'Everyone (8)' }, recipients: 8, delivered: 8, failed: 0, status: 'sent', scheduled_for: null, cc: ['founder@editsimple.in'], attachments: [{ name: 'Holiday-list-2027.pdf', size: 184320, path: 'x/holiday.pdf' }], body: 'Hi {first_name},\n\nThe office will be closed on 25 December for Christmas.\n\nRegards,\nHR' },
   { id: uid(951), created_at: `${d(-9)}T05:10:00Z`, subject: 'Salary for November has been credited', from_address: 'hr@editsimple.in', reply_to: '', audience: { label: 'Everyone (8)' }, recipients: 8, delivered: 8, failed: 0, status: 'sent', scheduled_for: null, cc: [], attachments: [], body: 'Hi {first_name},\n\nYour salary for November has been credited.' },
@@ -196,7 +196,7 @@ http.createServer(async (req, res) => {
   const m = url.pathname.match(/^\/rest\/v1\/(rpc\/)?(\w+)$/);
   if (!m) return send(404, { message: 'not found' });
   if (m[1]) { const fn = rpc[m[2]]; return fn ? send(200, fn(body ? JSON.parse(body) : Object.fromEntries(url.searchParams))) : send(200, null); }
-  if (['email_templates', 'announcements', 'announcement_recipients'].includes(m[2]) && req.method !== 'GET' && req.method !== 'HEAD') {
+  if (['email_templates', 'announcements', 'announcement_recipients', 'app_settings'].includes(m[2]) && req.method !== 'GET' && req.method !== 'HEAD') {
     const t = tables[m[2]];
     const match = (r) => [...url.searchParams].every(([k, v]) => ['select', 'on_conflict', 'columns'].includes(k) || test(r, k, v));
     if (req.method === 'DELETE') { for (let i = t.length - 1; i >= 0; i--) if (match(t[i])) t.splice(i, 1); return send(200, []); }
