@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowDown, ArrowUp, CalendarRange, Check, ChevronDown, Database, FileBarChart2, Hourglass, Mail, MessageSquare, MessageSquarePlus, Palmtree, Sparkles, Square, Trash2, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, Database, MessageSquarePlus, Sparkles, Square, Trash2, Zap } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import type { Source } from '@/lib/assistant/agent';
 import { deleteAllChats, deleteChat } from './actions';
@@ -42,18 +42,18 @@ const pick = (id: string | null, server: Msg[]) => {
   return mem && mem.length > server.length ? mem : server;
 };
 
-const SUGGESTIONS: { q: string; label: string; icon: LucideIcon; tone: string }[] = [
-  { q: 'Who is on leave or WFH this week?', label: 'This week', icon: CalendarRange, tone: 'bg-sky-50 text-sky-700' },
-  { q: 'Show me pending requests that need my decision', label: 'Decisions', icon: Hourglass, tone: 'bg-amber-50 text-amber-800' },
-  { q: 'Which employees have the most unpaid days this year?', label: 'Unpaid leave', icon: Wallet, tone: 'bg-red-50 text-red-700' },
-  { q: 'Who has more than 15 EL?', label: 'Balances', icon: Palmtree, tone: 'bg-violet-50 text-violet-700' },
-  { q: 'Leave report for last month by employee', label: 'Reports', icon: FileBarChart2, tone: 'bg-emerald-50 text-emerald-700' },
-  { q: 'Draft a polite email reminding the team to plan December leave', label: 'Write', icon: Mail, tone: 'bg-brand-50 text-brand-700' },
+const SUGGESTIONS = [
+  'Who is on leave or WFH this week?',
+  'Which employees have the most unpaid days this year?',
+  'Show me pending requests that need my decision',
+  'Who has more than 15 EL?',
+  'Leave report for last month by employee',
+  'Draft a polite email reminding the team to plan December leave',
 ];
 
 function Avatar({ working = false }: { working?: boolean }) {
   return (
-    <span className={`ai-avatar relative mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white ${working ? 'ai-avatar-glow' : ''}`}>
+    <span className={`relative mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-ink text-white ${working ? 'ai-avatar-glow' : ''}`}>
       <Sparkles className={`h-3.5 w-3.5 ${working ? 'ai-spark' : ''}`} />
     </span>
   );
@@ -257,22 +257,14 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
     if (wasCurrent) { setMessages([]); setCurrentId(null); shownId.current = null; router.push('/assistant'); } else router.refresh();
   }
 
-  const bucket = (iso: string) => {
-    const days = (Date.now() - new Date(iso).getTime()) / 86_400_000;
-    return days < 1 ? 'Today' : days < 7 ? 'This week' : days < 31 ? 'This month' : 'Older';
-  };
   const list = (
     <ul className="space-y-0.5">
-      {chats.length === 0 && <li className="px-2.5 py-6 text-center text-xs text-ink-500">No chats yet.<br />Ask your first question.</li>}
-      {chats.map((c, i) => (
+      {chats.length === 0 && <li className="px-2 py-1.5 text-xs text-ink-500">No chats yet</li>}
+      {chats.map((c) => (
         <li key={c.id} className="group relative">
-          {(i === 0 || bucket(chats[i - 1].updated_at) !== bucket(c.updated_at)) && (
-            <p className={`px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-500 ${i ? 'pt-3' : ''}`}>{bucket(c.updated_at)}</p>
-          )}
           <Link href={`/assistant?c=${c.id}`}
-            className={`flex items-center gap-2 truncate rounded-lg py-2 pl-2.5 pr-9 text-[13px] transition-colors ${c.id === currentId ? 'bg-white font-medium text-ink shadow-xs ring-1 ring-line' : 'text-ink-600 hover:bg-white/70 hover:text-ink dark:hover:bg-white/[.04]'}`}>
-            <MessageSquare className={`h-3.5 w-3.5 shrink-0 ${c.id === currentId ? 'text-brand-600' : 'text-ink-500'}`} aria-hidden />
-            <span className="truncate">{c.title}</span>
+            className={`block truncate rounded-md py-1.5 pl-2.5 pr-9 text-[13px] transition-colors ${c.id === currentId ? 'bg-white font-medium text-ink shadow-xs ring-1 ring-line' : 'text-ink-600 hover:bg-muted'}`}>
+            {c.title}
           </Link>
           <button type="button" onClick={() => setConfirm({ id: c.id, title: c.title })} aria-label={`Delete chat: ${c.title}`} title="Delete chat"
             className="absolute right-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-500 opacity-100 transition-opacity hover:bg-red-50 hover:text-red-600 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100">
@@ -286,12 +278,12 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
   return (
     <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
       {/* Chat list (desktop) */}
-      <aside className="ai-side hidden rounded-xl border border-line p-3 lg:flex lg:h-[calc(100dvh-7.5rem)] lg:flex-col">
-        <Link href="/assistant" className="send-btn mb-4 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
-          <MessageSquarePlus className="h-4 w-4" /> New chat
+      <aside className="hidden lg:flex lg:h-[calc(100dvh-7.5rem)] lg:flex-col">
+        <Link href="/assistant" className="mb-3 flex h-9 items-center justify-center gap-2 rounded-lg border border-line bg-white text-sm font-medium text-ink shadow-xs hover:bg-zinc-50">
+          <MessageSquarePlus className="h-4 w-4 text-brand" /> New chat
         </Link>
         <div className="mb-1.5 flex items-center justify-between px-2">
-          <p className="text-[13px] font-semibold text-ink">Your chats</p>
+          <p className="text-2xs font-semibold uppercase tracking-[0.08em] text-ink-500">Recent</p>
           {chats.length > 0 && (
             <button type="button" onClick={() => setConfirm({ id: 'all', title: '' })} className="text-2xs font-medium text-ink-500 hover:text-red-600">Delete all</button>
           )}
@@ -300,13 +292,13 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
       </aside>
 
       {/* Conversation */}
-      <section className="flex h-[calc(100dvh-9rem)] min-h-[420px] flex-col overflow-hidden rounded-xl border border-line bg-white shadow-card lg:h-[calc(100dvh-7.5rem)]">
+      <section className="flex h-[calc(100dvh-9rem)] min-h-[420px] flex-col overflow-hidden rounded-lg border border-line bg-white lg:h-[calc(100dvh-7.5rem)]">
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <div className="flex items-center gap-2.5">
             <Avatar />
             <div>
               <h1 className="text-[15px] font-semibold text-ink">Ask HR AI</h1>
-              <p className="flex items-center gap-1.5 text-2xs text-ink-500"><span className="relative flex h-1.5 w-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/60" /><span className="relative h-1.5 w-1.5 rounded-full bg-emerald-500" /></span><span className="sm:hidden">Live HR data</span><span className="hidden sm:inline">Connected to live HR data · Superadmin only</span></p>
+              <p className="text-2xs text-ink-500">Answers from live HR data · Superadmin only</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
@@ -339,42 +331,34 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
         <div ref={scrollRef} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-4 py-6 sm:px-6">
           {setupError && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-800">{setupError}</p>}
           {messages.length === 0 && !busy ? (
-            <div className="ai-empty relative mx-auto max-w-2xl pt-4 text-center sm:pt-8">
-              <div className="ai-aura" aria-hidden />
-              <span className="ai-hero-orb relative mx-auto mb-5 grid h-14 w-14 place-items-center rounded-2xl text-white">
+            <div className="mx-auto max-w-2xl animate-pop-in pt-6 text-center">
+              <span className="mx-auto mb-4 grid h-10 w-10 place-items-center rounded-lg bg-ink text-white">
                 <Sparkles className="h-6 w-6" />
               </span>
-              <h2 className="relative text-[24px] font-semibold tracking-[-0.02em] text-ink"><Words text={`Hi ${firstName}, what do you want to know?`} /></h2>
-              <p className="relative mx-auto mt-2 max-w-md text-sm text-ink-500">Ask about any employee, leave, balances, requests, grants or holidays. I look everything up in your live data, no guessing.</p>
-              <div className="relative mt-7 grid gap-2.5 text-left sm:grid-cols-2">
-                {SUGGESTIONS.map((s, i) => {
-                  const Icon = s.icon;
-                  return (
-                    <button key={s.q} type="button" onClick={() => send(s.q)} style={{ animationDelay: `${120 + i * 60}ms` }}
-                      className="ai-step-in lift group flex items-start gap-3 rounded-xl border border-line bg-white px-3.5 py-3 text-left transition-colors hover:border-brand-200">
-                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${s.tone}`}><Icon className="h-4 w-4" aria-hidden /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-500">{s.label}</span>
-                        <span className="mt-0.5 block text-[13px] leading-snug text-ink-700 group-hover:text-ink">{s.q}</span>
-                      </span>
-                      <ArrowUp className="mt-1 h-3.5 w-3.5 shrink-0 rotate-45 text-brand-600 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
-                    </button>
-                  );
-                })}
+              <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-ink"><Words text={`Hi ${firstName}, what do you want to know?`} /></h2>
+              <p className="mt-2 text-sm text-ink-500">Ask about any employee, leave, balances, requests, grants or holidays. I look everything up — no guessing.</p>
+              <div className="mt-6 grid gap-2 text-left sm:grid-cols-2">
+                {SUGGESTIONS.map((s, i) => (
+                  <button key={s} type="button" onClick={() => send(s)} style={{ animationDelay: `${i * 50}ms` }}
+                    className="ai-step-in lift group flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3.5 py-2.5 text-[13px] text-ink-700">
+                    <span>{s}</span>
+                    <ArrowUp className="h-3.5 w-3.5 shrink-0 rotate-45 text-ink-400 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
+                  </button>
+                ))}
               </div>
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-5">
               {messages.map((m) => m.role === 'user' ? (
                 <div key={m.id} className="ai-msg-in flex justify-end">
-                  <div className="ai-user max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md px-4 py-2.5 text-[14px] text-white">{m.content}</div>
+                  <div className="max-w-[85%] whitespace-pre-wrap rounded-xl rounded-br-sm bg-ink px-4 py-2.5 text-[14px] text-white">{m.content}</div>
                 </div>
               ) : (() => {
                 const a = anim.current?.id === m.id ? anim.current.kind : null;
                 return (
                 <div key={m.id} className={`${a === 'landed' ? '' : 'ai-msg-in'} flex gap-3`}>
                   <Avatar />
-                  <div className={`min-w-0 flex-1 rounded-2xl rounded-tl-md border px-4 py-3 shadow-xs ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-white'} ${a === 'landed' ? 'ai-land' : ''}`}>
+                  <div className={`min-w-0 flex-1 rounded-xl rounded-tl-sm border px-4 py-3 ${m.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-line bg-white'} ${a === 'landed' ? 'ai-land' : ''}`}>
                     <div className={`assistant-md text-[14px] leading-relaxed text-ink ${a === 'reveal' ? 'ai-reveal' : ''}`}>
                       <ReactMarkdown {...(a === 'reveal' ? mdReveal : mdProps)}>{m.content}</ReactMarkdown>
                     </div>
@@ -394,7 +378,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
               {busy && (
                 <div className="ai-msg-in flex gap-3">
                   <Avatar working />
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-line bg-white px-4 py-3 shadow-xs">
+                  <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm border border-line bg-white px-4 py-3">
                     {draft ? (
                       <div className="assistant-md ai-typing text-[14px] leading-relaxed text-ink">
                         <ReactMarkdown {...mdLive}>{draft}</ReactMarkdown>
@@ -417,13 +401,13 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
         )}
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="ai-composer-wrap p-3 sm:p-4">
-          <div className="ai-composer mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-line bg-white p-2 shadow-card transition-shadow">
+        <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t border-line bg-white p-3 sm:p-4">
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-lg border border-line bg-white p-2 transition-shadow focus-within:border-brand-200 focus-within:ring-[3px] focus-within:ring-brand/10">
             <textarea ref={boxRef} rows={1} value={input} maxLength={4000}
               onChange={(e) => { setInput(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`; }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
               placeholder="Ask anything about your team…"
-              className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[14px] text-ink outline-none placeholder:text-ink-500" />
+              className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[14px] text-ink outline-none placeholder:text-ink-400" />
             {busy ? (
               <button type="button" onClick={() => abortRef.current?.abort()} aria-label="Stop"
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ink text-white shadow-xs hover:bg-ink-700">
@@ -431,7 +415,7 @@ export function AssistantChat({ chatId, chats, initialMessages, firstName, setup
               </button>
             ) : (
               <button type="submit" disabled={!input.trim()} aria-label="Send"
-                className="ai-send grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white transition-all active:scale-95 disabled:opacity-40">
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white shadow-xs transition-all hover:bg-brand-600 active:scale-95 disabled:opacity-40">
                 <ArrowUp className="h-4 w-4" />
               </button>
             )}
